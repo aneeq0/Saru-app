@@ -170,6 +170,8 @@ export function hasPermission(
   permission: Permission | Permission[],
 ): boolean {
   if (!user || user.status !== 'active') return false
+  // Owner / super-admin: unrestricted access to every module action.
+  if (user.role === 'owner') return true
   const granted = effectivePermissionSet(user)
   const required = Array.isArray(permission) ? permission : [permission]
   return required.every((p) => granted.has(p))
@@ -180,11 +182,14 @@ export function hasAnyPermission(
   permissions: Permission[],
 ): boolean {
   if (!user || user.status !== 'active') return false
+  if (user.role === 'owner') return true
   const granted = effectivePermissionSet(user)
   return permissions.some((p) => granted.has(p))
 }
 
 export function canViewModule(user: AuthUser | null | undefined, module: PermissionModule): boolean {
+  if (!user || user.status !== 'active') return false
+  if (user.role === 'owner') return true
   return hasPermission(user, `${module}:view`)
 }
 

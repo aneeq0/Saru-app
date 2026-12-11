@@ -13,6 +13,7 @@
 # Package managers / tooling caches at repo root
 .pnpm-store/
 .vite/
+.vercel-home/
 
 # Keep deploy env templates
 !.env.example

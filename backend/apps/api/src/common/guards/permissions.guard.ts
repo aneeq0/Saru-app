@@ -27,6 +27,9 @@ export class PermissionsGuard implements CanActivate {
       );
     }
 
+    // Owner is super-admin — never block by module permission codes.
+    if (user.role === 'owner') return true;
+
     const granted = new Set(user.permissions);
     const ok = required.every((p) => granted.has(p));
     if (!ok) {

@@ -55,4 +55,11 @@ describe('permissions', () => {
     expect(canViewModule(liveOwner, 'stock_in_hand')).toBe(true)
     expect(canViewModule(liveOwner, 'expenses')).toBe(true)
   })
+
+  it('gives owner unrestricted access even with an empty permission list', () => {
+    const bareOwner = user('owner', { permissions: [] })
+    expect(canViewModule(bareOwner, 'cdr')).toBe(true)
+    expect(hasPermission(bareOwner, 'employees:administer')).toBe(true)
+    expect(hasPermission(bareOwner, 'purchase_orders:finalize')).toBe(true)
+  })
 })

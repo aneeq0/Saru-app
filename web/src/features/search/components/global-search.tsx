@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 export function GlobalSearch() {
   const { searchOpen, setSearchOpen } = useShell()
-  const { canViewModule } = useAuth()
+  const { canViewModule, user } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
 
@@ -18,9 +18,11 @@ export function GlobalSearch() {
     () =>
       NAV_GROUPS.map((group) => ({
         ...group,
-        items: group.items.filter((item) => canViewModule(item.module)),
+        items: group.items.filter(
+          (item) => user?.role === 'owner' || canViewModule(item.module),
+        ),
       })).filter((group) => group.items.length > 0),
-    [canViewModule],
+    [canViewModule, user?.role],
   )
 
   const resultCount = useMemo(

@@ -115,8 +115,8 @@ export class AuthService {
       data: { failedAttempts: 0, lockedUntil: null },
     });
 
-    const permissions = this.collectPermissions(user);
     const primaryRole = this.primaryRole(user);
+    const permissions = this.collectPermissions(user, primaryRole);
     const refreshTtl = params.rememberMe
       ? '30d'
       : this.config.get<string>('JWT_REFRESH_TTL', '7d');
@@ -243,8 +243,8 @@ export class AuthService {
       data: { revokedAt: new Date(), replacedById: newSession.id },
     });
 
-    const permissions = this.collectPermissions(session.user);
     const primaryRole = this.primaryRole(session.user);
+    const permissions = this.collectPermissions(session.user, primaryRole);
     const org = await this.getOrganization();
     const accessToken = await this.signAccessToken({
       sub: session.userId,
@@ -309,8 +309,8 @@ export class AuthService {
       data: { lastSeenAt: new Date() },
     });
 
-    const permissions = this.collectPermissions(user);
     const primaryRole = this.primaryRole(user);
+    const permissions = this.collectPermissions(user, primaryRole);
     const org = await this.getOrganization();
     return {
       user: this.toAuthUser(user, primaryRole, permissions),
@@ -381,7 +381,7 @@ export class AuthService {
       id: user.id,
       email: user.email,
       role: payload.role,
-      permissions: this.collectPermissions(user),
+      permissions: this.collectPermissions(user, payload.role),
       sessionId: session.id,
       channel: payload.channel,
     };
@@ -524,15 +524,56 @@ export class AuthService {
     return new Date(Date.now() + ms);
   }
 
-  private collectPermissions(user: {
-    roles: Array<{
-      role: { permissions: Array<{ permission: { code: string } }> };
-    }>;
-    permissionOverrides: Array<{
-      granted: boolean;
-      permission: { code: string };
-    }>;
-  }): string[] {
+  private static readonly REDESIGN_MODULES = [
+    'dashboard',
+    'notifications',
+    'manufacturers',
+    'suppliers',
+    'products',
+    'tenders',
+    'cdr',
+    'purchase_orders',
+    'expenses',
+    'deliveries',
+    'stock_transit',
+    'letters_of_credit',
+    'stock_in_hand',
+    'reports',
+    'documents',
+    'employees',
+    'roles',
+    'company_settings',
+    'audit',
+  ] as const;
+
+  private static readonly PERMISSION_ACTIONS = [
+    'view',
+    'create',
+    'edit_draft',
+    'submit',
+    'approve',
+    'finalize',
+    'cancel',
+    'reverse',
+    'export',
+    'administer',
+  ] as const;
+
+  private collectPermissions(
+    user: {
+      roles: Array<{
+        role: {
+          code?: string;
+          permissions: Array<{ permission: { code: string } }>;
+        };
+      }>;
+      permissionOverrides: Array<{
+        granted: boolean;
+        permission: { code: string };
+      }>;
+    },
+    role?: SystemRole,
+  ): string[] {
     const set = new Set<string>();
     for (const ur of user.roles) {
       for (const rp of ur.role.permissions) set.add(rp.permission.code);
@@ -556,6 +597,21 @@ export class AuthService {
       const targets = module ? aliases[module] : undefined;
       if (!targets || !action) continue;
       for (const target of targets) set.add(`${target}:${action}`);
+    }
+
+    const resolvedRole =
+      role ??
+      (user.roles.some((r) => r.role.code?.toLowerCase() === 'owner')
+        ? 'owner'
+        : undefined);
+
+    // Owner always receives the full redesigned permission surface.
+    if (resolvedRole === 'owner') {
+      for (const module of AuthService.REDESIGN_MODULES) {
+        for (const action of AuthService.PERMISSION_ACTIONS) {
+          set.add(`${module}:${action}`);
+        }
+      }
     }
 
     return [...set].sort();
