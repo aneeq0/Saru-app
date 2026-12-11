@@ -120,6 +120,8 @@ export interface StockBalance {
   damaged: number
   expired: number
   unit: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type TenderStage =
