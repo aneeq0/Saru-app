@@ -130,9 +130,10 @@ export default function DashboardPage() {
         trend: [] as DashboardChartPoint[],
       }
     }
-    const tender = data.sections.find((s) => s.id === 'tender')
-    const stock = data.sections.find((s) => s.id === 'stock')
-    const delivery = data.sections.find((s) => s.id === 'delivery')
+    const sections = data.sections ?? []
+    const tender = sections.find((s) => s.id === 'tender')
+    const stock = sections.find((s) => s.id === 'stock')
+    const delivery = sections.find((s) => s.id === 'delivery')
 
     const tenderPipeline = toChartPoints(tender, [
       'new-tenders',
@@ -180,9 +181,10 @@ export default function DashboardPage() {
     return <ErrorState error={error} onRetry={() => void refetch()} />
   }
 
-  const tender = data.sections.find((s) => s.id === 'tender')
-  const stock = data.sections.find((s) => s.id === 'stock')
-  const delivery = data.sections.find((s) => s.id === 'delivery')
+  const sections = data.sections ?? []
+  const tender = sections.find((s) => s.id === 'tender')
+  const stock = sections.find((s) => s.id === 'stock')
+  const delivery = sections.find((s) => s.id === 'delivery')
   const heroMetrics = [
     tender?.kpis.find((k) => k.id === 'total-tenders'),
     stock?.kpis.find((k) => k.id === 'available'),
@@ -250,7 +252,7 @@ export default function DashboardPage() {
       <section className="dash-rise grid gap-4 md:grid-cols-3" style={{ animationDelay: '60ms' }}>
         {(['tender', 'stock', 'delivery'] as const).map((id) => {
             const meta = SECTION_META[id]
-            const section = data.sections.find((s) => s.id === id)
+            const section = sections.find((s) => s.id === id)
             const Icon = meta.icon
             const spotlight = section?.kpis.slice(0, 4) ?? []
             return (
@@ -379,7 +381,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="dash-rise space-y-5" style={{ animationDelay: '200ms' }}>
-        {data.sections.map((section) => {
+        {sections.map((section) => {
           const meta = SECTION_META[section.id]
           return (
             <div key={section.id} className="space-y-3">
