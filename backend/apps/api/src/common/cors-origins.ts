@@ -5,9 +5,16 @@ const DEV_WEB_ORIGINS = [
   'http://127.0.0.1:5174',
 ] as const;
 
+/** Known Vercel admin hosts — always allowed so login works if WEB_ORIGIN is stale. */
+const PROD_FALLBACK_ORIGINS = [
+  'https://saru-app.vercel.app',
+  'https://saru-app-guzv.vercel.app',
+] as const;
+
 /**
  * Resolve browser origins allowed for CORS / Socket.IO.
- * Production uses only WEB_ORIGIN (comma-separated). Dev merges localhost defaults.
+ * Production uses WEB_ORIGIN (comma-separated) plus known Vercel fallbacks.
+ * Dev merges localhost defaults.
  */
 export function resolveWebOrigins(
   webOrigin: string | undefined,
@@ -19,7 +26,7 @@ export function resolveWebOrigins(
     .filter(Boolean);
 
   if (nodeEnv === 'production') {
-    return [...new Set(configured)];
+    return [...new Set([...configured, ...PROD_FALLBACK_ORIGINS])];
   }
 
   return [...new Set([...configured, ...DEV_WEB_ORIGINS])];

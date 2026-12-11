@@ -7,7 +7,7 @@ describe('resolveWebOrigins', () => {
     expect(origins).toContain('http://localhost:5173');
   });
 
-  it('uses only configured origins in production', () => {
+  it('merges configured origins with known Vercel fallbacks in production', () => {
     const origins = resolveWebOrigins(
       'https://admin.vercel.app, https://admin.example.com',
       'production',
@@ -15,10 +15,15 @@ describe('resolveWebOrigins', () => {
     expect(origins).toEqual([
       'https://admin.vercel.app',
       'https://admin.example.com',
+      'https://saru-app.vercel.app',
+      'https://saru-app-guzv.vercel.app',
     ]);
   });
 
-  it('returns empty list in production when unset', () => {
-    expect(resolveWebOrigins(undefined, 'production')).toEqual([]);
+  it('still allows known Vercel hosts when WEB_ORIGIN is unset', () => {
+    expect(resolveWebOrigins(undefined, 'production')).toEqual([
+      'https://saru-app.vercel.app',
+      'https://saru-app-guzv.vercel.app',
+    ]);
   });
 });

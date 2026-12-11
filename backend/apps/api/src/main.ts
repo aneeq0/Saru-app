@@ -51,13 +51,13 @@ async function bootstrap() {
     config.get<string>('WEB_ORIGIN'),
     config.get<string>('NODE_ENV'),
   );
-  if (
-    config.get<string>('NODE_ENV') === 'production' &&
-    webOrigins.length === 0
-  ) {
-    log.error(
-      'WEB_ORIGIN is empty in production — set it to your Vercel URL (e.g. https://saru-app-guzv.vercel.app) or browser calls will fail CORS.',
-    );
+  if (config.get<string>('NODE_ENV') === 'production') {
+    log.log(`CORS allowlist: ${webOrigins.join(', ') || '(none)'}`);
+    if (!config.get<string>('WEB_ORIGIN')?.trim()) {
+      log.warn(
+        'WEB_ORIGIN unset — using built-in Vercel fallbacks. Set WEB_ORIGIN to your admin URL(s) for production.',
+      );
+    }
   }
 
   app.enableCors({
