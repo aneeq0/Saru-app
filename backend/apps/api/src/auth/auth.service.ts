@@ -541,6 +541,23 @@ export class AuthService {
       if (o.granted) set.add(o.permission.code);
       else set.delete(o.permission.code);
     }
+
+    // Bridge legacy module codes → procurement redesign modules for older seeds.
+    const aliases: Record<string, string[]> = {
+      securities: ['cdr'],
+      contracts: ['purchase_orders'],
+      imports: ['stock_transit', 'letters_of_credit'],
+      inventory: ['stock_in_hand'],
+      payments: ['expenses'],
+      invoices: ['expenses'],
+    };
+    for (const code of [...set]) {
+      const [module, action] = code.split(':');
+      const targets = module ? aliases[module] : undefined;
+      if (!targets || !action) continue;
+      for (const target of targets) set.add(`${target}:${action}`);
+    }
+
     return [...set].sort();
   }
 

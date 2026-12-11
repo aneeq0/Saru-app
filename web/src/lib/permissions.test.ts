@@ -35,4 +35,24 @@ describe('permissions', () => {
   it('allows accounts officer to finalize expenses', () => {
     expect(hasPermission(user('accounts_officer'), 'expenses:finalize')).toBe(true)
   })
+
+  it('maps legacy live API modules onto redesign nav modules', () => {
+    const liveOwner = user('owner', {
+      permissions: [
+        'dashboard:view',
+        'securities:view',
+        'contracts:view',
+        'imports:view',
+        'inventory:view',
+        'payments:view',
+        'tenders:view',
+      ],
+    })
+    expect(canViewModule(liveOwner, 'cdr')).toBe(true)
+    expect(canViewModule(liveOwner, 'purchase_orders')).toBe(true)
+    expect(canViewModule(liveOwner, 'stock_transit')).toBe(true)
+    expect(canViewModule(liveOwner, 'letters_of_credit')).toBe(true)
+    expect(canViewModule(liveOwner, 'stock_in_hand')).toBe(true)
+    expect(canViewModule(liveOwner, 'expenses')).toBe(true)
+  })
 })

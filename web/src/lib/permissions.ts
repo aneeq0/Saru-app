@@ -134,13 +134,45 @@ export const ROLE_PERMISSIONS: Record<SystemRole, Permission[]> = {
   auditor: expand(ALL_MODULES, ['view', 'export']),
 }
 
+/**
+ * Live Railway DBs may still grant legacy modules (securities, imports, …).
+ * Map those onto the redesign modules so nav + route gates stay visible.
+ */
+const LEGACY_MODULE_ALIASES: Record<string, PermissionModule[]> = {
+  securities: ['cdr'],
+  contracts: ['purchase_orders'],
+  imports: ['stock_transit', 'letters_of_credit'],
+  inventory: ['stock_in_hand'],
+  payments: ['expenses'],
+  invoices: ['expenses'],
+}
+
+function effectivePermissionSet(user: AuthUser): Set<string> {
+  const set = new Set<string>(user.permissions)
+
+  for (const perm of user.permissions) {
+    const [module, action] = perm.split(':')
+    const aliases = module ? LEGACY_MODULE_ALIASES[module] : undefined
+    if (!aliases || !action) continue
+    for (const alias of aliases) set.add(`${alias}:${action}`)
+  }
+
+  // Owner is the super-admin surface — always expose the full redesigned module set.
+  if (user.role === 'owner') {
+    for (const perm of ROLE_PERMISSIONS.owner) set.add(perm)
+  }
+
+  return set
+}
+
 export function hasPermission(
   user: AuthUser | null | undefined,
   permission: Permission | Permission[],
 ): boolean {
   if (!user || user.status !== 'active') return false
+  const granted = effectivePermissionSet(user)
   const required = Array.isArray(permission) ? permission : [permission]
-  return required.every((p) => user.permissions.includes(p))
+  return required.every((p) => granted.has(p))
 }
 
 export function hasAnyPermission(
@@ -148,7 +180,8 @@ export function hasAnyPermission(
   permissions: Permission[],
 ): boolean {
   if (!user || user.status !== 'active') return false
-  return permissions.some((p) => user.permissions.includes(p))
+  const granted = effectivePermissionSet(user)
+  return permissions.some((p) => granted.has(p))
 }
 
 export function canViewModule(user: AuthUser | null | undefined, module: PermissionModule): boolean {
