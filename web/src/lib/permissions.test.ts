@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getPermissionsForRole, hasPermission, canViewModule } from './permissions'
 import type { AuthUser } from '@/types/auth'
+import type { Permission } from '@/types/permissions'
 
 function user(role: AuthUser['role'], overrides?: Partial<AuthUser>): AuthUser {
   return {
@@ -37,23 +38,24 @@ describe('permissions', () => {
   })
 
   it('maps legacy live API modules onto redesign nav modules', () => {
-    const liveOwner = user('owner', {
-      permissions: [
-        'dashboard:view',
-        'securities:view',
-        'contracts:view',
-        'imports:view',
-        'inventory:view',
-        'payments:view',
-        'tenders:view',
-      ],
-    })
-    expect(canViewModule(liveOwner, 'cdr')).toBe(true)
-    expect(canViewModule(liveOwner, 'purchase_orders')).toBe(true)
-    expect(canViewModule(liveOwner, 'stock_transit')).toBe(true)
-    expect(canViewModule(liveOwner, 'letters_of_credit')).toBe(true)
-    expect(canViewModule(liveOwner, 'stock_in_hand')).toBe(true)
-    expect(canViewModule(liveOwner, 'expenses')).toBe(true)
+    // Live Railway may still return legacy codes; cast mirrors runtime payload.
+    const legacyPermissions = [
+      'dashboard:view',
+      'securities:view',
+      'contracts:view',
+      'imports:view',
+      'inventory:view',
+      'payments:view',
+      'tenders:view',
+    ] as Permission[]
+
+    const liveUser = user('procurement_officer', { permissions: legacyPermissions })
+    expect(canViewModule(liveUser, 'cdr')).toBe(true)
+    expect(canViewModule(liveUser, 'purchase_orders')).toBe(true)
+    expect(canViewModule(liveUser, 'stock_transit')).toBe(true)
+    expect(canViewModule(liveUser, 'letters_of_credit')).toBe(true)
+    expect(canViewModule(liveUser, 'stock_in_hand')).toBe(true)
+    expect(canViewModule(liveUser, 'expenses')).toBe(true)
   })
 
   it('gives owner unrestricted access even with an empty permission list', () => {
