@@ -26,7 +26,7 @@ interface SidebarNavProps {
 }
 
 function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
-  const { canViewModule } = useAuth()
+  const { canViewModule, user } = useAuth()
   const location = useLocation()
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(NAV_GROUPS.map((g) => [g.id, true])),
@@ -35,7 +35,10 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   return (
     <nav className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3">
       {NAV_GROUPS.map((group) => {
-        const visibleItems = group.items.filter((item) => canViewModule(item.module))
+        // Owner always sees the full redesigned IA; others keep module gates.
+        const visibleItems = group.items.filter(
+          (item) => user?.role === 'owner' || canViewModule(item.module),
+        )
         if (visibleItems.length === 0) return null
 
         const groupActive = visibleItems.some((item) => {
