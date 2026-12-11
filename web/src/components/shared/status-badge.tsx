@@ -72,6 +72,11 @@ const STATUS_MAP: Record<string, { label: string; tone: Tone }> = {
   email: { label: 'Email', tone: 'info' },
   in_app: { label: 'In App', tone: 'teal' },
   push: { label: 'Push', tone: 'secondary' },
+  low_stock: { label: 'Low Stock', tone: 'warning' },
+  out_of_stock: { label: 'Out of Stock', tone: 'danger' },
+  delayed: { label: 'Delayed', tone: 'danger' },
+  available: { label: 'Available', tone: 'success' },
+  damaged: { label: 'Damaged', tone: 'warning' },
 }
 
 function humanize(value: string): string {
@@ -88,11 +93,12 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
-  const mapped = STATUS_MAP[status]
+  const key = status.trim().toLowerCase().replace(/[\s-]+/g, '_')
+  const mapped = STATUS_MAP[key] ?? STATUS_MAP[status]
   return (
     <Badge variant={mapped?.tone ?? 'outline'} className={className}>
       <span className="sr-only">Status: </span>
-      {label ?? mapped?.label ?? humanize(status)}
+      {label ?? mapped?.label ?? humanize(key)}
     </Badge>
   )
 }

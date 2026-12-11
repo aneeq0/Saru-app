@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EntityLifecycleStatus, Prisma } from '@saru/database';
+import { ProductRegistrationStatus, Prisma } from '@saru/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppError, ErrorCodes } from '../common/errors/app-error';
 import { normalizePage, toPaginated } from '../common/pagination/paginate';
@@ -7,8 +7,8 @@ import { AuditService } from '../audit/audit.service';
 import { OutboxService } from '../realtime/outbox.service';
 import { RealtimeEventType, roomForEntity } from '../realtime/events';
 
-function statusOut(s: EntityLifecycleStatus) {
-  return s.toLowerCase() as 'active' | 'inactive' | 'draft' | 'archived';
+function statusOut(s: { toString(): string } | string) {
+  return String(s).toLowerCase();
 }
 
 @Injectable()
@@ -39,7 +39,7 @@ export class ProductsService {
       ];
     }
     if (query.status) {
-      where.status = query.status.toUpperCase() as EntityLifecycleStatus;
+      where.status = query.status.toUpperCase() as ProductRegistrationStatus;
     }
     if (query.categoryId) where.categoryId = query.categoryId;
     if (query.manufacturerId) where.manufacturerId = query.manufacturerId;
@@ -193,7 +193,7 @@ export class ProductsService {
           packagingUnit: body.packagingUnit,
           barcode: body.barcode,
           status:
-            (body.status?.toUpperCase() as EntityLifecycleStatus) ?? 'ACTIVE',
+            (body.status?.toUpperCase() as ProductRegistrationStatus) ?? 'ACTIVE',
           createdBy: userId,
           updatedBy: userId,
           variants: {
@@ -262,7 +262,7 @@ export class ProductsService {
           categoryId: body.categoryId,
           manufacturerId: body.manufacturerId,
           status: body.status
-            ? (body.status.toUpperCase() as EntityLifecycleStatus)
+            ? (body.status.toUpperCase() as ProductRegistrationStatus)
             : undefined,
           updatedBy: userId,
           version: { increment: 1 },

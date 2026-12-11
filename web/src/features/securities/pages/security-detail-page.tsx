@@ -1,9 +1,14 @@
-import { useParams } from 'react-router-dom'
-import { PageHeader } from '@/components/shared/page-header'
-import { StatusBadge } from '@/components/shared/status-badge'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import {
+  DetailHero,
+  DetailSection,
+  InfoTile,
+  InfoTileGrid,
+} from '@/components/shared/detail-layout'
 import { ErrorState } from '@/components/shared/error-state'
 import { LoadingSkeleton } from '@/components/shared/loading-skeleton'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { useSecurity } from '../hooks/use-securities'
 
@@ -15,35 +20,51 @@ export function SecurityDetailPage() {
   if (isError || !data) return <ErrorState error={error} onRetry={() => void refetch()} />
 
   return (
-    <div>
-      <PageHeader title={data.reference} description={String(data.type)} />
-      <div className="mb-4">
-        <StatusBadge status={String(data.status)} />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Details</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Field label="Issuing bank" value={String(data.issuingBank)} />
-            <Field label="Amount" value={String(formatCurrency(data.amount, data.currency))} />
-            <Field label="Issue date" value={String(formatDate(data.issueDate))} />
-            <Field label="Expiry date" value={String(formatDate(data.expiryDate))} />
-            <Field label="Beneficiary" value={String(data.beneficiary)} />
-            <Field label="Linked tender" value={String(data.linkedTenderNumber ?? "—")} />
-            <Field label="Linked contract" value={String(data.linkedContractNumber ?? "—")} />
-          <Field label="Last updated" value={formatDate(data.updatedAt)} />
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+    <div className="space-y-6">
+      <DetailHero
+        eyebrow="Security instrument"
+        title={data.reference}
+        description={String(data.type)}
+        status={String(data.status)}
+        metrics={[
+          { label: 'Amount', value: formatCurrency(data.amount, data.currency) },
+          { label: 'Bank', value: String(data.issuingBank) },
+          { label: 'Issue', value: formatDate(data.issueDate) },
+          { label: 'Expiry', value: formatDate(data.expiryDate) },
+        ]}
+        actions={
+          <Button
+            variant="outline"
+            asChild
+            className="border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy"
+          >
+            <Link to="/securities">
+              <ArrowLeft className="size-4" />
+              Back
+            </Link>
+          </Button>
+        }
+      />
 
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">{label}</p>
-      <p className="text-sm text-text">{value}</p>
+      <DetailSection
+        icon={ShieldCheck}
+        title="Instrument details"
+        description="Bank guarantee or deposit linked to tender or contract."
+      >
+        <InfoTileGrid>
+          <InfoTile label="Issuing bank" value={String(data.issuingBank)} />
+          <InfoTile label="Amount" value={formatCurrency(data.amount, data.currency)} />
+          <InfoTile label="Issue date" value={formatDate(data.issueDate)} />
+          <InfoTile label="Expiry date" value={formatDate(data.expiryDate)} />
+          <InfoTile label="Beneficiary" value={String(data.beneficiary)} />
+          <InfoTile label="Linked tender" value={String(data.linkedTenderNumber ?? '—')} />
+          <InfoTile
+            label="Linked contract"
+            value={String(data.linkedContractNumber ?? '—')}
+          />
+          <InfoTile label="Last updated" value={formatDate(data.updatedAt)} />
+        </InfoTileGrid>
+      </DetailSection>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
 import { toast } from 'sonner'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -9,6 +10,7 @@ import { ConfirmActionDialog } from '@/components/shared/confirm-action-dialog'
 import { DataTable } from '@/components/data-table/data-table'
 import { Button } from '@/components/ui/button'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
 import { formatDate } from '@/lib/format'
 import { getUserFacingErrorMessage } from '@/services/api/errors'
 import type { ApprovalRequest } from '@/types/entities'
@@ -53,7 +55,7 @@ export function ApprovalsListPage() {
         cell: ({ row }) =>
           row.original.status === 'pending' ? (
             <div className="flex justify-end gap-2">
-              <PermissionGuard permission="approvals:approve">
+              <PermissionGuard permission="purchase_orders:approve">
                 <Button
                   size="sm"
                   variant="outline"
@@ -75,6 +77,12 @@ export function ApprovalsListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const filteredRows = useMemo(
+    () => filterByDate(query.data?.data ?? [], (row) => [row.requestedAt, row.deadline, row.updatedAt]),
+    [query.data?.data, filterByDate],
+  )
+
 
   const runAction = async () => {
     if (!pendingAction) return
@@ -97,6 +105,15 @@ export function ApprovalsListPage() {
       <PageHeader
         title="Approvals"
         description="Multi-level approval queue for sensitive business operations."
+      />
+
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -123,8 +140,8 @@ export function ApprovalsListPage() {
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

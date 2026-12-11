@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, FileText } from 'lucide-react'
 import { toast } from 'sonner'
-import { PageHeader } from '@/components/shared/page-header'
-import { StatusBadge } from '@/components/shared/status-badge'
+import {
+  DetailHero,
+  DetailSection,
+  InfoTile,
+  InfoTileGrid,
+} from '@/components/shared/detail-layout'
 import { ErrorState } from '@/components/shared/error-state'
 import { LoadingSkeleton } from '@/components/shared/loading-skeleton'
 import { ConfirmActionDialog } from '@/components/shared/confirm-action-dialog'
 import { PermissionGuard } from '@/components/shared/permission-guard'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { getUserFacingErrorMessage } from '@/services/api/errors'
 import { useFinalizeInvoice, useInvoice } from '../hooks/use-invoices'
@@ -35,39 +39,85 @@ export function InvoiceDetailPage() {
   }
 
   return (
-    <div>
-      <PageHeader
+    <div className="space-y-6">
+      <DetailHero
+        eyebrow="Invoice"
         title={data.invoiceNumber}
         description={data.departmentName}
+        status={data.status}
+        metrics={[
+          {
+            label: 'Grand total',
+            value: formatCurrency(data.grandTotal, data.currency),
+          },
+          {
+            label: 'Balance due',
+            value: formatCurrency(data.balanceDue, data.currency),
+          },
+          { label: 'Invoice date', value: formatDate(data.invoiceDate) },
+          {
+            label: 'Due date',
+            value: data.dueDate ? formatDate(data.dueDate) : '—',
+          },
+        ]}
         actions={
-          canFinalize ? (
-            <PermissionGuard permission="invoices:finalize">
-              <Button variant="teal" onClick={() => setConfirmOpen(true)}>
-                Finalize invoice
-              </Button>
-            </PermissionGuard>
-          ) : null
+          <>
+            <Button
+              variant="outline"
+              asChild
+              className="border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy"
+            >
+              <Link to="/invoices">
+                <ArrowLeft className="size-4" />
+                Back
+              </Link>
+            </Button>
+            {canFinalize ? (
+              <PermissionGuard permission="expenses:finalize">
+                <Button variant="teal" onClick={() => setConfirmOpen(true)}>
+                  Finalize invoice
+                </Button>
+              </PermissionGuard>
+            ) : null}
+          </>
         }
       />
-      <div className="mb-4">
-        <StatusBadge status={data.status} />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Billing summary</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <Field label="Invoice date" value={formatDate(data.invoiceDate)} />
-          <Field label="Due date" value={data.dueDate ? formatDate(data.dueDate) : '—'} />
-          <Field label="Subtotal" value={formatCurrency(data.subtotal, data.currency)} />
-          <Field label="Tax" value={formatCurrency(data.taxTotal, data.currency)} />
-          <Field label="Grand total" value={formatCurrency(data.grandTotal, data.currency)} />
-          <Field label="Amount paid" value={formatCurrency(data.amountPaid, data.currency)} />
-          <Field label="Balance due" value={formatCurrency(data.balanceDue, data.currency)} />
-          <Field label="Contract" value={data.contractNumber ?? '—'} />
-          <Field label="Last updated" value={formatDate(data.updatedAt)} />
-        </CardContent>
-      </Card>
+
+      <DetailSection
+        icon={FileText}
+        title="Billing summary"
+        description="Amounts, dates, and linked contract reference."
+      >
+        <InfoTileGrid>
+          <InfoTile label="Invoice date" value={formatDate(data.invoiceDate)} />
+          <InfoTile
+            label="Due date"
+            value={data.dueDate ? formatDate(data.dueDate) : '—'}
+          />
+          <InfoTile
+            label="Subtotal"
+            value={formatCurrency(data.subtotal, data.currency)}
+          />
+          <InfoTile
+            label="Tax"
+            value={formatCurrency(data.taxTotal, data.currency)}
+          />
+          <InfoTile
+            label="Grand total"
+            value={formatCurrency(data.grandTotal, data.currency)}
+          />
+          <InfoTile
+            label="Amount paid"
+            value={formatCurrency(data.amountPaid, data.currency)}
+          />
+          <InfoTile
+            label="Balance due"
+            value={formatCurrency(data.balanceDue, data.currency)}
+          />
+          <InfoTile label="Contract" value={data.contractNumber ?? '—'} />
+          <InfoTile label="Last updated" value={formatDate(data.updatedAt)} />
+        </InfoTileGrid>
+      </DetailSection>
 
       <ConfirmActionDialog
         open={confirmOpen}
@@ -78,15 +128,6 @@ export function InvoiceDetailPage() {
         loading={finalize.isPending}
         onConfirm={handleFinalize}
       />
-    </div>
-  )
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">{label}</p>
-      <p className="text-sm text-text">{value}</p>
     </div>
   )
 }

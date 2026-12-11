@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { useRealtimeConnectionStatus } from '@/services/realtime/RealtimeProvider'
 
 function breadcrumbLabel(pathname: string) {
@@ -48,7 +49,7 @@ export function TopHeader() {
         type="button"
         variant="ghost"
         size="icon"
-        className="shrink-0 md:hidden"
+        className="shrink-0 lg:hidden"
         onClick={toggleMobileNav}
         aria-label="Open navigation"
       >
@@ -79,17 +80,24 @@ export function TopHeader() {
       </p>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="sm"
-          className="hidden gap-2 text-text-secondary lg:inline-flex"
           onClick={() => setSearchOpen(true)}
+          className={cn(
+            'hidden h-9 w-56 items-center gap-2 rounded-xl border border-navy/10 bg-gradient-to-b from-white to-muted/60 px-3 text-left shadow-[0_1px_2px_rgba(10,25,41,0.04)] transition lg:inline-flex',
+            'hover:border-teal/35 hover:shadow-[0_6px_16px_rgba(10,143,130,0.12)]',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40',
+          )}
+          aria-label="Open search"
         >
-          <Search className="size-4" />
-          <span>Search</span>
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px]">⌘K</kbd>
-        </Button>
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
+            <Search className="size-3.5" aria-hidden />
+          </span>
+          <span className="flex-1 truncate text-sm text-text-secondary">Search pages…</span>
+          <kbd className="rounded-md border border-navy/15 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-navy shadow-sm">
+            ⌘K
+          </kbd>
+        </button>
         <Button
           type="button"
           variant="ghost"
@@ -107,21 +115,21 @@ export function TopHeader() {
           </span>
         ) : null}
 
-        {canViewModule('approvals') ? (
+        {canViewModule('purchase_orders') ? (
           <Button asChild variant="ghost" size="sm" className="hidden gap-1.5 md:inline-flex">
-            <Link to="/approvals">
+            <Link to="/purchase-orders">
               <ClipboardCheck className="size-4 text-amber" />
-              <span className="text-xs">Approvals</span>
+              <span className="text-xs">Purchase orders</span>
               <Badge variant="outline" className="border-amber/40 bg-amber/10 text-amber">
-                Inbox
+                Open
               </Badge>
             </Link>
           </Button>
         ) : null}
 
-        {canViewModule('approvals') ? (
-          <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Approvals">
-            <Link to="/approvals">
+        {canViewModule('purchase_orders') ? (
+          <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Purchase orders">
+            <Link to="/purchase-orders">
               <ClipboardCheck className="size-4 text-amber" />
             </Link>
           </Button>

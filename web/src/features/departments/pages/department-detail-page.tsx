@@ -1,9 +1,14 @@
-import { useParams } from 'react-router-dom'
-import { PageHeader } from '@/components/shared/page-header'
-import { StatusBadge } from '@/components/shared/status-badge'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Building2 } from 'lucide-react'
+import {
+  DetailHero,
+  DetailSection,
+  InfoTile,
+  InfoTileGrid,
+} from '@/components/shared/detail-layout'
 import { ErrorState } from '@/components/shared/error-state'
 import { LoadingSkeleton } from '@/components/shared/loading-skeleton'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { useDepartment } from '../hooks/use-departments'
 
@@ -15,34 +20,47 @@ export function DepartmentDetailPage() {
   if (isError || !data) return <ErrorState error={error} onRetry={() => void refetch()} />
 
   return (
-    <div>
-      <PageHeader title={data.name} description={String(data.code)} />
-      <div className="mb-4">
-        <StatusBadge status={String(data.status)} />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Details</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Field label="Code" value={String(data.code)} />
-            <Field label="Name" value={String(data.name)} />
-            <Field label="Type" value={String(data.type)} />
-            <Field label="City" value={String(data.city ?? "—")} />
-            <Field label="Province" value={String(data.province ?? "—")} />
-            <Field label="Contact" value={String(data.contactName ?? "—")} />
-          <Field label="Last updated" value={formatDate(data.updatedAt)} />
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+    <div className="space-y-6">
+      <DetailHero
+        eyebrow="Department"
+        title={data.name}
+        description={String(data.code)}
+        status={String(data.status)}
+        metrics={[
+          { label: 'Code', value: String(data.code) },
+          { label: 'Type', value: String(data.type) },
+          { label: 'City', value: String(data.city ?? '—') },
+          { label: 'Contact', value: String(data.contactName ?? '—') },
+        ]}
+        actions={
+          <Button
+            variant="outline"
+            asChild
+            className="border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy"
+          >
+            <Link to="/departments">
+              <ArrowLeft className="size-4" />
+              Back
+            </Link>
+          </Button>
+        }
+      />
 
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">{label}</p>
-      <p className="text-sm text-text">{value}</p>
+      <DetailSection
+        icon={Building2}
+        title="Department profile"
+        description="Organisation unit used for deliveries, invoices, and contracts."
+      >
+        <InfoTileGrid>
+          <InfoTile label="Code" value={String(data.code)} />
+          <InfoTile label="Name" value={String(data.name)} />
+          <InfoTile label="Type" value={String(data.type)} />
+          <InfoTile label="City" value={String(data.city ?? '—')} />
+          <InfoTile label="Province" value={String(data.province ?? '—')} />
+          <InfoTile label="Contact" value={String(data.contactName ?? '—')} />
+          <InfoTile label="Last updated" value={formatDate(data.updatedAt)} />
+        </InfoTileGrid>
+      </DetailSection>
     </div>
   )
 }

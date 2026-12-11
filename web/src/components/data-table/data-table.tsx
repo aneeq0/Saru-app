@@ -35,6 +35,14 @@ interface DataTableProps<TData> {
   getRowId?: (row: TData) => string
 }
 
+function headerLabel<TData>(column: ColumnDef<TData, unknown>): string {
+  if (typeof column.header === 'string') return column.header
+  if ('accessorKey' in column && typeof column.accessorKey === 'string') {
+    return column.accessorKey
+  }
+  return column.id ?? 'Field'
+}
+
 export function DataTable<TData>({
   columns,
   data,
@@ -72,16 +80,52 @@ export function DataTable<TData>({
 
   if (isLoading) return <LoadingSkeleton rows={8} />
   if (isError) return <ErrorState error={error} onRetry={onRetry} />
-  if (!data.length) return <EmptyState title={emptyTitle} description={emptyDescription} />
+  if (!data.length) {
+    return (
+      <div className="overflow-hidden rounded-2xl border border-navy/10 bg-surface shadow-[0_10px_28px_rgba(10,25,41,0.05)]">
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      </div>
+    )
+  }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-border bg-surface">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left text-[13px]">
+    <div className="overflow-hidden rounded-2xl border border-navy/10 bg-surface shadow-[0_10px_28px_rgba(10,25,41,0.05)]">
+      {/* Mobile card list */}
+      <div className="divide-y divide-border md:hidden">
+        {table.getRowModel().rows.map((row) => {
+          const cells = row.getVisibleCells()
+          const [primary, ...rest] = cells
+          return (
+            <article key={row.id} className="space-y-2.5 p-4">
+              <div className="min-w-0 text-sm font-semibold text-navy">
+                {primary
+                  ? flexRender(primary.column.columnDef.cell, primary.getContext())
+                  : null}
+              </div>
+              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {rest.map((cell) => (
+                  <div key={cell.id} className="min-w-0">
+                    <dt className="text-[11px] font-medium uppercase tracking-wide text-text-secondary">
+                      {headerLabel(cell.column.columnDef)}
+                    </dt>
+                    <dd className="mt-0.5 truncate text-sm text-text">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          )
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="table-scroll hidden md:block">
+        <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
           <thead className="bg-muted/70">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id} className="border-b border-border">
-                {headerGroup.headers.map((header) => {
+                {headerGroup.headers.map((header, index) => {
                   const canSort = header.column.getCanSort()
                   const sorted = header.column.getIsSorted()
                   return (
@@ -90,6 +134,7 @@ export function DataTable<TData>({
                       className={cn(
                         'px-3 font-medium text-text-secondary',
                         density === 'compact' ? 'py-2' : 'py-3',
+                        index === 0 && 'sticky left-0 z-10 bg-muted/95',
                       )}
                     >
                       {header.isPlaceholder ? null : canSort ? (
@@ -119,10 +164,14 @@ export function DataTable<TData>({
           <tbody>
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id} className="border-b border-border last:border-0 hover:bg-muted/40">
-                {row.getVisibleCells().map((cell) => (
+                {row.getVisibleCells().map((cell, index) => (
                   <td
                     key={cell.id}
-                    className={cn('px-3 text-text', density === 'compact' ? 'py-2' : 'py-3')}
+                    className={cn(
+                      'px-3 text-text',
+                      density === 'compact' ? 'py-2' : 'py-3',
+                      index === 0 && 'sticky left-0 z-10 bg-surface',
+                    )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
@@ -132,15 +181,16 @@ export function DataTable<TData>({
           </tbody>
         </table>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2.5 text-sm text-text-secondary">
-        <p>
+
+      <div className="flex flex-col gap-3 border-t border-border px-3 py-2.5 text-sm text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-center sm:text-left">
           Showing{' '}
           <span className="tabular-nums text-text">
             {total === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}
           </span>{' '}
           of <span className="tabular-nums text-text">{total}</span>
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2">
           <Button
             variant="outline"
             size="sm"

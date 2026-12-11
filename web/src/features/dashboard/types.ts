@@ -6,13 +6,47 @@ export interface DashboardKpi {
   hint?: string
   delta?: string
   deltaTone?: 'up' | 'down' | 'flat'
-  unit?: string
 }
 
+/** Kept for legacy chart helpers still in the tree. */
 export interface DashboardChartPoint {
   label: string
   value: number
   secondary?: number
+}
+
+export interface DashboardSparkPoint {
+  label: string
+  value: number
+}
+
+export interface DashboardModulePulse {
+  id: string
+  label: string
+  value: string
+  detail: string
+  href: string
+  tone: 'navy' | 'teal' | 'amber' | 'danger'
+}
+
+export interface DashboardFilterState {
+  period: 'all' | 'date' | 'month' | 'year' | 'custom'
+  dateFrom?: string
+  dateTo?: string
+  timeFrom?: string
+  timeTo?: string
+  tenderId?: string
+  supplierId?: string
+  productId?: string
+  purchaseOrderId?: string
+  status?: string
+}
+
+export interface DashboardSection {
+  id: 'tender' | 'stock' | 'delivery'
+  title: string
+  description: string
+  kpis: DashboardKpi[]
 }
 
 export interface DashboardDeadlineItem {
@@ -34,35 +68,12 @@ export interface DashboardActivityItem {
   details?: string
 }
 
-export interface DashboardModulePulse {
-  id: string
-  label: string
-  value: string
-  detail: string
-  href: string
-  tone: 'navy' | 'teal' | 'amber' | 'danger'
-}
-
-export interface DashboardSparkPoint {
-  label: string
-  value: number
-}
-
 export interface DashboardPayload {
   role: string
   generatedAt: string
   summary: string
-  healthScore: number
-  kpis: DashboardKpi[]
-  tenderPipeline: DashboardChartPoint[]
-  contractFulfilment: DashboardChartPoint[]
-  inventoryBreakdown: DashboardChartPoint[]
-  invoicePaymentTrend: DashboardChartPoint[]
-  importPipeline: DashboardChartPoint[]
-  weeklyThroughput: DashboardSparkPoint[]
-  modulePulse: DashboardModulePulse[]
+  filters: DashboardFilterState
+  sections: DashboardSection[]
   upcomingDeadlines: DashboardDeadlineItem[]
-  pendingApprovals: DashboardDeadlineItem[]
   recentActivity: DashboardActivityItem[]
-  attentionItems: DashboardDeadlineItem[]
 }

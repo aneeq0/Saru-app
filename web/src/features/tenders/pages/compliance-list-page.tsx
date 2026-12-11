@@ -14,7 +14,7 @@ export default function ComplianceListPage() {
         { value: 'overdue', label: 'Overdue' },
       ]}
       columns={[
-        { key: 'tenderNumber', header: 'Tender' },
+        { key: 'tenderNumber', header: 'Tender', type: 'ref' },
         { key: 'code', header: 'Code' },
         { key: 'title', header: 'Requirement' },
         { key: 'required', header: 'Required', type: 'boolean' },

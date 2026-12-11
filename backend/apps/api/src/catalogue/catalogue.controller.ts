@@ -75,7 +75,7 @@ export class CatalogueController {
       phone?: string;
     },
     @CurrentUser() user: AuthUserContext,
-  ) {
+  ): Promise<unknown> {
     return this.catalogue.createSupplier(body, user.id);
   }
 

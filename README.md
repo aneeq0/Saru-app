@@ -1,6 +1,6 @@
-# Saru International Platform
+# Saru International — Procurement System
 
-Monorepo for Saru International Pvt. Ltd. — medical supply, import, tender, and inventory management.
+Procurement, Tender, Supplier & Inventory Management for **Saru International Pvt. Ltd.**
 
 | Package | Path | Stack | Host |
 |---|---|---|---|
@@ -18,6 +18,23 @@ Saru-app/
 
 Deploy guides: [`docs/deploy/OVERVIEW.md`](./docs/deploy/OVERVIEW.md) · [Railway](./docs/deploy/RAILWAY.md) · [Vercel](./docs/deploy/VERCEL.md)
 
+## Modules
+
+1. Dashboard (Tender / Stock / Delivery)
+2. Manufacturers & Suppliers
+3. Products
+4. Tenders
+5. CDR (Call Deposit Receipt)
+6. Purchase Orders
+7. Expenses
+8. Supplies & Deliveries
+9. Stock in Transit (+ Letters of Credit)
+10. Stock In-Hand
+11. Reports & Analytics
+12. Users, Roles, Documents, Notifications, Settings, Audit
+
+Workflow: **Tender → CDR → Award → Purchase Order → Supplier → Shipment / LC → Stock Inward → Stock In-Hand → Delivery → Expenses / Reports**
+
 ## Web Admin Portal (Vercel)
 
 ```bash
@@ -26,9 +43,16 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Demo: `owner@saru.demo` / `Demo@1234`
+Open [http://localhost:5173](http://localhost:5173).
 
-Production: set Root Directory to `web`, configure `VITE_*` from [`web/.env.production.example`](./web/.env.production.example). See [`web/README.md`](./web/README.md).
+| Email | Role | Password |
+|---|---|---|
+| owner@saru.demo | Owner | Demo@1234 |
+| tender@saru.demo | Tender Manager | Demo@1234 |
+| procurement@saru.demo | Procurement Officer | Demo@1234 |
+| inventory@saru.demo | Inventory Manager | Demo@1234 |
+| accounts@saru.demo | Accounts Officer | Demo@1234 |
+| auditor@saru.demo | Auditor | Demo@1234 |
 
 ## Backend API (Railway)
 
@@ -45,22 +69,8 @@ pnpm build:api && pnpm start:api
 - API: [http://localhost:3000/api](http://localhost:3000/api)
 - OpenAPI: [http://localhost:3000/docs](http://localhost:3000/docs)
 - Demo: `owner@saru.demo` / `Demo@1234`
-- Postgres host port: **5433** (avoids local Postgres conflicts)
-
-Production: set Root Directory to `backend`, add Postgres + Redis plugins, set `WEB_ORIGIN` to the Vercel URL and cookie flags for cross-site sessions. See [`backend/README.md`](./backend/README.md).
+- Postgres host port: **5433**
 
 ## Mobile Application
 
-```bash
-cd mobile
-pnpm install
-pnpm start
-```
-
-Demo accounts match the web portal. See [`mobile/README.md`](./mobile/README.md).
-
-## Integration
-
-Status and contracts: [`backend/docs/IMPLEMENTATION_STATUS.md`](./backend/docs/IMPLEMENTATION_STATUS.md), [`backend/docs/api/INTEGRATION.md`](./backend/docs/api/INTEGRATION.md), [`web/docs/API_CONTRACTS.md`](./web/docs/API_CONTRACTS.md).
-
-**Full-stack live sync:** [`docs/integration/FINAL_INTEGRATION_REPORT.md`](./docs/integration/FINAL_INTEGRATION_REPORT.md) · Socket.IO path `/socket.io` namespace `/realtime` · disable client mocks to use the shared API.
+Mobile is unchanged in this redesign pass. See [`mobile/README.md`](./mobile/README.md).

@@ -30,6 +30,7 @@ Mock API mode defaults **on** in Vite DEV and **off** in production builds.
 |---|---|---|
 | owner@saru.demo | Owner | Demo@1234 |
 | tender@saru.demo | Tender Manager | Demo@1234 |
+| procurement@saru.demo | Procurement Officer | Demo@1234 |
 | inventory@saru.demo | Inventory Manager | Demo@1234 |
 | accounts@saru.demo | Accounts Officer | Demo@1234 |
 | auditor@saru.demo | Auditor | Demo@1234 |

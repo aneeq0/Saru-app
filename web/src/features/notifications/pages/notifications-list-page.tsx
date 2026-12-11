@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
 import { formatDate } from '@/lib/format'
 import type { AppNotification } from '@/types/entities'
 import { useNotificationsList } from '../hooks/use-notifications'
@@ -29,12 +31,27 @@ export function NotificationsListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const filteredRows = useMemo(
+    () => filterByDate(query.data?.data ?? [], (row) => row.createdAt),
+    [query.data?.data, filterByDate],
+  )
+
 
   return (
     <div>
       <PageHeader
         title="Notifications"
         description="System alerts and workflow notifications for your account."
+      />
+
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -48,8 +65,8 @@ export function NotificationsListPage() {
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

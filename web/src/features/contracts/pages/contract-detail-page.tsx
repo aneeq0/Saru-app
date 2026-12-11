@@ -1,9 +1,14 @@
-import { useParams } from 'react-router-dom'
-import { PageHeader } from '@/components/shared/page-header'
-import { StatusBadge } from '@/components/shared/status-badge'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, ScrollText } from 'lucide-react'
+import {
+  DetailHero,
+  DetailSection,
+  InfoTile,
+  InfoTileGrid,
+} from '@/components/shared/detail-layout'
 import { ErrorState } from '@/components/shared/error-state'
 import { LoadingSkeleton } from '@/components/shared/loading-skeleton'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { useContract } from '../hooks/use-contracts'
 
@@ -15,33 +20,61 @@ export function ContractDetailPage() {
   if (isError || !data) return <ErrorState error={error} onRetry={() => void refetch()} />
 
   return (
-    <div>
-      <PageHeader title={data.contractNumber} description={String(data.departmentName)} />
-      <div className="mb-4">
-        <StatusBadge status={String(data.status)} />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Details</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tender" value={String(data.tenderNumber)} />
-            <Field label="Awarded value" value={String(formatCurrency(data.awardedValue, data.currency))} />
-            <Field label="Fulfilled value" value={String(formatCurrency(data.fulfilledValue, data.currency))} />
-            <Field label="Start date" value={String(formatDate(data.startDate))} />
-            <Field label="End date" value={String(data.endDate ? formatDate(data.endDate) : "—")} />
-          <Field label="Last updated" value={formatDate(data.updatedAt)} />
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+    <div className="space-y-6">
+      <DetailHero
+        eyebrow="Contract"
+        title={data.contractNumber}
+        description={String(data.departmentName)}
+        status={String(data.status)}
+        metrics={[
+          {
+            label: 'Awarded',
+            value: formatCurrency(data.awardedValue, data.currency),
+          },
+          {
+            label: 'Fulfilled',
+            value: formatCurrency(data.fulfilledValue, data.currency),
+          },
+          { label: 'Tender', value: String(data.tenderNumber) },
+          { label: 'Start', value: formatDate(data.startDate) },
+        ]}
+        actions={
+          <Button
+            variant="outline"
+            asChild
+            className="border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy"
+          >
+            <Link to="/contracts">
+              <ArrowLeft className="size-4" />
+              Back
+            </Link>
+          </Button>
+        }
+      />
 
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">{label}</p>
-      <p className="text-sm text-text">{value}</p>
+      <DetailSection
+        icon={ScrollText}
+        title="Contract details"
+        description="Award value, fulfilment progress, and term dates."
+      >
+        <InfoTileGrid>
+          <InfoTile label="Tender" value={String(data.tenderNumber)} />
+          <InfoTile
+            label="Awarded value"
+            value={formatCurrency(data.awardedValue, data.currency)}
+          />
+          <InfoTile
+            label="Fulfilled value"
+            value={formatCurrency(data.fulfilledValue, data.currency)}
+          />
+          <InfoTile label="Start date" value={formatDate(data.startDate)} />
+          <InfoTile
+            label="End date"
+            value={data.endDate ? formatDate(data.endDate) : '—'}
+          />
+          <InfoTile label="Last updated" value={formatDate(data.updatedAt)} />
+        </InfoTileGrid>
+      </DetailSection>
     </div>
   )
 }

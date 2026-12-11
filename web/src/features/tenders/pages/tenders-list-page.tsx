@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
 import { Plus } from 'lucide-react'
+import { DataFilterBar } from '@/components/shared/data-filter-bar'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -9,6 +11,9 @@ import { PermissionGuard } from '@/components/shared/permission-guard'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDataFilter } from '@/hooks/use-data-filter'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
+import { DEFAULT_TENDER_OPTIONS } from '@/features/shared/data-filter'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { Tender } from '@/types/entities'
 import { useTendersList } from '../hooks/use-tenders'
@@ -53,6 +58,21 @@ export function TendersListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const { dataFilter, setDataFilter, filterByData } = useDataFilter()
+  const filteredRows = useMemo(() => {
+    const byDate = filterByDate(query.data?.data ?? [], (row) => [
+      row.submissionDeadline,
+      row.openingDate,
+      row.updatedAt,
+      row.createdAt,
+    ])
+    return filterByData(byDate, (row) => ({
+      tender: row.tenderNumber,
+      status: row.stage,
+    }))
+  }, [query.data?.data, filterByDate, filterByData])
+
 
   return (
     <div>
@@ -69,6 +89,33 @@ export function TendersListPage() {
             </Button>
           </PermissionGuard>
         }
+      />
+
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+      />
+
+      <DataFilterBar
+        value={dataFilter}
+        onChange={(next) => {
+          setDataFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+        showTender
+        tenderOptions={DEFAULT_TENDER_OPTIONS}
+        statusOptions={[
+          { value: 'identified', label: 'Identified' },
+          { value: 'under_review', label: 'Under review' },
+          { value: 'preparing', label: 'Preparing' },
+          { value: 'submitted', label: 'Submitted' },
+          { value: 'awarded', label: 'Awarded' },
+        ]}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -97,8 +144,8 @@ export function TendersListPage() {
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

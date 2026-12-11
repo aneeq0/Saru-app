@@ -2,6 +2,7 @@ export type SystemRole =
   | 'owner'
   | 'tender_manager'
   | 'import_manager'
+  | 'procurement_officer'
   | 'inventory_manager'
   | 'documentation_officer'
   | 'accounts_officer'
@@ -56,6 +57,7 @@ export const ROLE_LABELS: Record<SystemRole, string> = {
   owner: 'Owner / Super Administrator',
   tender_manager: 'Tender Manager',
   import_manager: 'Import Manager',
+  procurement_officer: 'Procurement Officer',
   inventory_manager: 'Inventory Manager',
   documentation_officer: 'Documentation / Sales Officer',
   accounts_officer: 'Accounts Officer',

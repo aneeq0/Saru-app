@@ -20,7 +20,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={200}>
         <AuthBootstrap>
-          <RealtimeProvider>{children}</RealtimeProvider>
+          <RealtimeProvider>
+            <div className="h-full min-h-0 w-full overflow-hidden">{children}</div>
+          </RealtimeProvider>
         </AuthBootstrap>
         <Toaster position="top-right" richColors closeButton />
       </TooltipProvider>

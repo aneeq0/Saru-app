@@ -33,15 +33,22 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
   )
 
   return (
-    <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+    <nav className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3">
       {NAV_GROUPS.map((group) => {
         const visibleItems = group.items.filter((item) => canViewModule(item.module))
         if (visibleItems.length === 0) return null
 
-        const groupActive = visibleItems.some(
-          (item) =>
-            location.pathname === item.path || location.pathname.startsWith(`${item.path}/`),
-        )
+        const groupActive = visibleItems.some((item) => {
+          if (location.pathname === item.path) return true
+          const longerMatch = visibleItems.some(
+            (other) =>
+              other.path !== item.path &&
+              other.path.startsWith(`${item.path}/`) &&
+              (location.pathname === other.path || location.pathname.startsWith(`${other.path}/`)),
+          )
+          if (longerMatch) return false
+          return location.pathname.startsWith(`${item.path}/`)
+        })
 
         if (collapsed) {
           return (
@@ -52,13 +59,13 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    end={item.path === '/dashboard'}
                     title={item.title}
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cn(
                         'flex size-10 items-center justify-center rounded-md text-white/70 transition-colors hover:bg-white/10 hover:text-white',
-                        (isActive || location.pathname.startsWith(`${item.path}/`)) &&
-                          'bg-teal/20 text-white',
+                        isActive && 'bg-teal text-white shadow-sm',
                       )
                     }
                   >
@@ -93,12 +100,12 @@ function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    end={item.path === '/dashboard'}
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white',
-                        (isActive || location.pathname.startsWith(`${item.path}/`)) &&
-                          'bg-teal/15 font-medium text-white',
+                        isActive && 'bg-teal font-semibold text-white shadow-sm',
                         groupActive && !isActive && 'text-white/65',
                       )
                     }
@@ -131,7 +138,7 @@ function SidebarPanel({
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 w-full flex-col bg-sidebar text-white',
+        'flex h-full min-h-0 w-full flex-col overflow-hidden bg-sidebar text-white',
         collapsed && !mobile ? 'w-[4.5rem]' : 'w-64',
         mobile && 'w-full max-w-[18rem]',
       )}
@@ -167,7 +174,7 @@ function SidebarPanel({
         {user ? (
           <div className={cn('flex items-center gap-2', collapsed && !mobile && 'flex-col')}>
             <Avatar className="size-9 border border-white/20">
-              <AvatarFallback className="bg-teal/30 text-xs text-white">
+              <AvatarFallback className="bg-teal text-xs font-semibold text-white">
                 {userInitials(user.displayName)}
               </AvatarFallback>
             </Avatar>
@@ -200,19 +207,19 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="hidden h-full shrink-0 border-r border-white/5 md:block">
+      <aside className="hidden h-full min-h-0 shrink-0 overflow-hidden border-r border-white/5 lg:block">
         <SidebarPanel collapsed={sidebarCollapsed} />
       </aside>
 
       {mobileNavOpen ? (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-navy/50"
+            className="absolute inset-0 bg-navy/50 backdrop-blur-[2px]"
             aria-label="Close navigation"
             onClick={() => setMobileNavOpen(false)}
           />
-          <div className="relative flex h-full w-[min(18rem,88vw)] max-w-full shadow-xl">
+          <div className="relative flex h-full w-[min(18rem,88vw)] max-w-full animate-in slide-in-from-left duration-200 shadow-xl">
             <SidebarPanel
               collapsed={false}
               mobile

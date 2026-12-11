@@ -26,6 +26,12 @@ import { SyncModule } from './sync/sync.module';
 import { DocumentsModule } from './documents/documents.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { FrontendCompatModule } from './compat/frontend-compat.module';
+import { CdrModule } from './cdr/cdr.module';
+import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
+import { ExpensesModule } from './expenses/expenses.module';
+import { LettersOfCreditModule } from './letters-of-credit/letters-of-credit.module';
+import { StockTransitModule } from './stock-transit/stock-transit.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -46,6 +52,12 @@ import { FrontendCompatModule } from './compat/frontend-compat.module';
     TendersModule,
     ContractsModule,
     SecuritiesModule,
+    CdrModule,
+    PurchaseOrdersModule,
+    ExpensesModule,
+    LettersOfCreditModule,
+    StockTransitModule,
+    ReportsModule,
     DeliveriesModule,
     InvoicesModule,
     PaymentsModule,

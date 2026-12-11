@@ -16,8 +16,8 @@ export const authApi = {
     return api.post<void>('/auth/logout')
   },
 
-  getSession() {
-    return api.get<SessionInfo>('/auth/session')
+  getSession(signal?: AbortSignal) {
+    return api.get<SessionInfo>('/auth/session', { signal })
   },
 
   forgotPassword(body: ForgotPasswordRequest) {

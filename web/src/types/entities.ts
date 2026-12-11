@@ -364,11 +364,18 @@ export interface StockMovement {
 export interface CompanySettings {
   organization: { id: string; name: string; shortName: string }
   legalName: string
+  tradeName?: string
   taxRegistration: string
+  ntn?: string
+  strn?: string
   defaultCurrency: string
   fiscalYearStartMonth: number
   timezone: string
   supportEmail: string
+  address?: string
+  phone?: string
+  website?: string
+  isDemo?: boolean
   updatedAt: string
 }
 
@@ -526,4 +533,6 @@ export interface RoleRecord {
   userCount: number
   permissionCount: number
   isSystem: boolean
+  /** Granular permission keys (module:action). */
+  permissions?: string[]
 }

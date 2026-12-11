@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useLocation } from 'react-router-dom'
 
 interface ShellContextValue {
   sidebarCollapsed: boolean
@@ -20,19 +21,27 @@ interface ShellContextValue {
 
 const ShellContext = createContext<ShellContextValue | null>(null)
 
+/** Permanent sidebar from lg up; drawer below that. */
+const COLLAPSE_MQ = '(max-width: 1279px)'
+
 function getInitialCollapsed() {
   if (typeof window === 'undefined') return false
-  return window.matchMedia('(max-width: 1279px)').matches
+  return window.matchMedia(COLLAPSE_MQ).matches
 }
 
 export function ShellProvider({ children }: { children: ReactNode }) {
+  const location = useLocation()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(getInitialCollapsed)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [userOverride, setUserOverride] = useState(false)
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1279px)')
+    setMobileNavOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    const mq = window.matchMedia(COLLAPSE_MQ)
     const onChange = (event: MediaQueryListEvent) => {
       setMobileNavOpen(false)
       if (!userOverride) {
@@ -42,6 +51,20 @@ export function ShellProvider({ children }: { children: ReactNode }) {
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [userOverride])
+
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mobileNavOpen])
 
   const value = useMemo<ShellContextValue>(
     () => ({

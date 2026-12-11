@@ -16,7 +16,7 @@ export default function ChallansListPage() {
       ]}
       columns={[
         { key: 'challanNumber', header: 'Challan' },
-        { key: 'deliveryNumber', header: 'Delivery' },
+        { key: 'deliveryNumber', header: 'Delivery', type: 'ref' },
         { key: 'departmentName', header: 'Department' },
         { key: 'itemCount', header: 'Items', type: 'number' },
         { key: 'status', header: 'Status', type: 'status' },

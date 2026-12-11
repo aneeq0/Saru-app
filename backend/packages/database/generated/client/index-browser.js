@@ -270,10 +270,18 @@ exports.Prisma.SupplierScalarFieldEnum = {
   id: 'id',
   code: 'code',
   name: 'name',
+  companyName: 'companyName',
   country: 'country',
+  city: 'city',
+  businessAddress: 'businessAddress',
   contactName: 'contactName',
   email: 'email',
   phone: 'phone',
+  ntn: 'ntn',
+  strn: 'strn',
+  bankDetails: 'bankDetails',
+  paymentInfo: 'paymentInfo',
+  category: 'category',
   status: 'status',
   onTimeDeliveryRate: 'onTimeDeliveryRate',
   discrepancyRate: 'discrepancyRate',
@@ -316,10 +324,19 @@ exports.Prisma.ProductScalarFieldEnum = {
   categoryId: 'categoryId',
   manufacturerId: 'manufacturerId',
   brand: 'brand',
+  modelNumber: 'modelNumber',
   countryOfOrigin: 'countryOfOrigin',
   packagingUnit: 'packagingUnit',
   barcode: 'barcode',
   taxClass: 'taxClass',
+  purchasePrice: 'purchasePrice',
+  sellingPrice: 'sellingPrice',
+  quotedPrice: 'quotedPrice',
+  taxPercentage: 'taxPercentage',
+  discount: 'discount',
+  currency: 'currency',
+  warrantyInfo: 'warrantyInfo',
+  expiryInfo: 'expiryInfo',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -436,8 +453,13 @@ exports.Prisma.ImportShipmentScalarFieldEnum = {
   id: 'id',
   reference: 'reference',
   supplierId: 'supplierId',
+  purchaseOrderId: 'purchaseOrderId',
   supplierOrderRef: 'supplierOrderRef',
   shippingMethod: 'shippingMethod',
+  shippingCompany: 'shippingCompany',
+  trackingNumber: 'trackingNumber',
+  currentLocation: 'currentLocation',
+  destinationWarehouse: 'destinationWarehouse',
   expectedArrival: 'expectedArrival',
   actualArrival: 'actualArrival',
   currency: 'currency',
@@ -650,12 +672,20 @@ exports.Prisma.SecurityInstrumentScalarFieldEnum = {
   tenderId: 'tenderId',
   contractId: 'contractId',
   issuingBank: 'issuingBank',
+  branchName: 'branchName',
   amount: 'amount',
   currency: 'currency',
   beneficiary: 'beneficiary',
+  issuingCompany: 'issuingCompany',
   issueDate: 'issueDate',
   expiryDate: 'expiryDate',
   releasedAt: 'releasedAt',
+  releaseRequestedAt: 'releaseRequestedAt',
+  refundStatus: 'refundStatus',
+  refundAmount: 'refundAmount',
+  refundDate: 'refundDate',
+  refundRemarks: 'refundRemarks',
+  bankConfirmation: 'bankConfirmation',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -677,14 +707,19 @@ exports.Prisma.DeliveryScalarFieldEnum = {
   id: 'id',
   reference: 'reference',
   contractId: 'contractId',
+  purchaseOrderId: 'purchaseOrderId',
   warehouseId: 'warehouseId',
   status: 'status',
   challanNo: 'challanNo',
+  shipmentNumber: 'shipmentNumber',
+  transportCompany: 'transportCompany',
+  deliveryLocation: 'deliveryLocation',
   vehicleRef: 'vehicleRef',
   driverName: 'driverName',
   assignedToId: 'assignedToId',
   scheduledAt: 'scheduledAt',
   dispatchedAt: 'dispatchedAt',
+  expectedArrival: 'expectedArrival',
   deliveredAt: 'deliveredAt',
   notes: 'notes',
   createdAt: 'createdAt',
@@ -940,6 +975,98 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.PurchaseOrderScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  orderDate: 'orderDate',
+  tenderId: 'tenderId',
+  supplierId: 'supplierId',
+  status: 'status',
+  paymentTerms: 'paymentTerms',
+  deliveryTerms: 'deliveryTerms',
+  deliveryLocation: 'deliveryLocation',
+  expectedDeliveryDate: 'expectedDeliveryDate',
+  currency: 'currency',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  notes: 'notes',
+  issuedAt: 'issuedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy',
+  updatedBy: 'updatedBy',
+  version: 'version'
+};
+
+exports.Prisma.PurchaseOrderLineScalarFieldEnum = {
+  id: 'id',
+  purchaseOrderId: 'purchaseOrderId',
+  lineNo: 'lineNo',
+  productId: 'productId',
+  productCode: 'productCode',
+  productName: 'productName',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  unit: 'unit',
+  taxAmount: 'taxAmount',
+  lineTotal: 'lineTotal'
+};
+
+exports.Prisma.PurchaseOrderEventScalarFieldEnum = {
+  id: 'id',
+  purchaseOrderId: 'purchaseOrderId',
+  step: 'step',
+  sequence: 'sequence',
+  completedAt: 'completedAt',
+  notes: 'notes',
+  actorId: 'actorId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ExpenseScalarFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  category: 'category',
+  description: 'description',
+  tenderId: 'tenderId',
+  purchaseOrderId: 'purchaseOrderId',
+  supplierId: 'supplierId',
+  expenseDate: 'expenseDate',
+  amount: 'amount',
+  taxAmount: 'taxAmount',
+  currency: 'currency',
+  paymentMethod: 'paymentMethod',
+  paymentReference: 'paymentReference',
+  status: 'status',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy',
+  version: 'version'
+};
+
+exports.Prisma.LetterOfCreditScalarFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  bankName: 'bankName',
+  issueDate: 'issueDate',
+  expiryDate: 'expiryDate',
+  amount: 'amount',
+  currency: 'currency',
+  beneficiary: 'beneficiary',
+  purchaseOrderId: 'purchaseOrderId',
+  shipmentId: 'shipmentId',
+  supplierId: 'supplierId',
+  requiredDocuments: 'requiredDocuments',
+  paymentStatus: 'paymentStatus',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdBy: 'createdBy',
+  version: 'version'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -986,6 +1113,7 @@ exports.SystemRoleCode = exports.$Enums.SystemRoleCode = {
   OWNER: 'OWNER',
   TENDER_MANAGER: 'TENDER_MANAGER',
   IMPORT_MANAGER: 'IMPORT_MANAGER',
+  PROCUREMENT_OFFICER: 'PROCUREMENT_OFFICER',
   INVENTORY_MANAGER: 'INVENTORY_MANAGER',
   DOCUMENTATION_OFFICER: 'DOCUMENTATION_OFFICER',
   ACCOUNTS_OFFICER: 'ACCOUNTS_OFFICER',
@@ -997,6 +1125,26 @@ exports.EntityLifecycleStatus = exports.$Enums.EntityLifecycleStatus = {
   INACTIVE: 'INACTIVE',
   DRAFT: 'DRAFT',
   ARCHIVED: 'ARCHIVED'
+};
+
+exports.PartnerStatus = exports.$Enums.PartnerStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  BLACKLISTED: 'BLACKLISTED'
+};
+
+exports.ProductRegistrationStatus = exports.$Enums.ProductRegistrationStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
 };
 
 exports.InventoryCondition = exports.$Enums.InventoryCondition = {
@@ -1025,11 +1173,20 @@ exports.MovementType = exports.$Enums.MovementType = {
 exports.ShipmentStatus = exports.$Enums.ShipmentStatus = {
   DRAFT: 'DRAFT',
   ORDERED: 'ORDERED',
+  SHIPMENT_PENDING: 'SHIPMENT_PENDING',
+  READY_FOR_SHIPMENT: 'READY_FOR_SHIPMENT',
+  SHIPPED: 'SHIPPED',
   IN_TRANSIT: 'IN_TRANSIT',
   ARRIVED: 'ARRIVED',
+  ARRIVED_AT_PORT: 'ARRIVED_AT_PORT',
+  UNDER_CUSTOMS_CLEARANCE: 'UNDER_CUSTOMS_CLEARANCE',
+  CUSTOMS_CLEARED: 'CUSTOMS_CLEARED',
   PARTIALLY_RECEIVED: 'PARTIALLY_RECEIVED',
   RECEIVED: 'RECEIVED',
+  RECEIVED_AT_WAREHOUSE: 'RECEIVED_AT_WAREHOUSE',
   DISCREPANCY: 'DISCREPANCY',
+  DELAYED: 'DELAYED',
+  RETURNED: 'RETURNED',
   CLOSED: 'CLOSED',
   CANCELLED: 'CANCELLED'
 };
@@ -1045,14 +1202,22 @@ exports.ReceiptStatus = exports.$Enums.ReceiptStatus = {
 
 exports.TenderStatus = exports.$Enums.TenderStatus = {
   DRAFT: 'DRAFT',
+  NEW: 'NEW',
   PREPARING: 'PREPARING',
   COMPLIANCE_REVIEW: 'COMPLIANCE_REVIEW',
   READY: 'READY',
+  APPLIED: 'APPLIED',
   SUBMITTED: 'SUBMITTED',
   UNDER_EVALUATION: 'UNDER_EVALUATION',
+  TECHNICAL_EVALUATION: 'TECHNICAL_EVALUATION',
+  FINANCIAL_EVALUATION: 'FINANCIAL_EVALUATION',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
   AWARDED: 'AWARDED',
   PARTIALLY_AWARDED: 'PARTIALLY_AWARDED',
+  NON_AWARDED: 'NON_AWARDED',
   LOST: 'LOST',
+  PENDING_DECISION: 'PENDING_DECISION',
   CANCELLED: 'CANCELLED',
   CLOSED: 'CLOSED'
 };
@@ -1075,10 +1240,18 @@ exports.SecurityInstrumentType = exports.$Enums.SecurityInstrumentType = {
 
 exports.SecurityInstrumentStatus = exports.$Enums.SecurityInstrumentStatus = {
   DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
   ISSUED: 'ISSUED',
+  SUBMITTED: 'SUBMITTED',
+  UNDER_VERIFICATION: 'UNDER_VERIFICATION',
+  VERIFIED: 'VERIFIED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
   ACTIVE: 'ACTIVE',
   RELEASE_REQUESTED: 'RELEASE_REQUESTED',
   RELEASED: 'RELEASED',
+  REFUNDED: 'REFUNDED',
+  ENCASHED: 'ENCASHED',
   EXPIRED: 'EXPIRED',
   FORFEITED: 'FORFEITED',
   CANCELLED: 'CANCELLED'
@@ -1086,14 +1259,20 @@ exports.SecurityInstrumentStatus = exports.$Enums.SecurityInstrumentStatus = {
 
 exports.DeliveryStatus = exports.$Enums.DeliveryStatus = {
   DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
   ASSIGNED: 'ASSIGNED',
   PICKING: 'PICKING',
   READY: 'READY',
+  READY_FOR_DISPATCH: 'READY_FOR_DISPATCH',
   DISPATCHED: 'DISPATCHED',
+  IN_TRANSIT: 'IN_TRANSIT',
+  PARTIALLY_DELIVERED: 'PARTIALLY_DELIVERED',
   DELIVERED: 'DELIVERED',
   PARTIAL: 'PARTIAL',
+  DELAYED: 'DELAYED',
   EXCEPTION: 'EXCEPTION',
   RETURNED: 'RETURNED',
+  COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 };
 
@@ -1139,6 +1318,64 @@ exports.SyncOpStatus = exports.$Enums.SyncOpStatus = {
   PENDING_REVIEW: 'PENDING_REVIEW',
   CONFLICT: 'CONFLICT',
   REJECTED: 'REJECTED'
+};
+
+exports.PurchaseOrderStatus = exports.$Enums.PurchaseOrderStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  ISSUED: 'ISSUED',
+  SENT_TO_SUPPLIER: 'SENT_TO_SUPPLIER',
+  ACKNOWLEDGED: 'ACKNOWLEDGED',
+  UNDER_PROCESS: 'UNDER_PROCESS',
+  PARTIALLY_FULFILLED: 'PARTIALLY_FULFILLED',
+  FULLY_FULFILLED: 'FULLY_FULFILLED',
+  COMPLETED: 'COMPLETED',
+  ON_HOLD: 'ON_HOLD',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.ExpenseCategory = exports.$Enums.ExpenseCategory = {
+  TENDER_FEES: 'TENDER_FEES',
+  CDR_CHARGES: 'CDR_CHARGES',
+  BANK_CHARGES: 'BANK_CHARGES',
+  DOCUMENTATION: 'DOCUMENTATION',
+  TRANSPORTATION: 'TRANSPORTATION',
+  SHIPPING: 'SHIPPING',
+  CUSTOMS: 'CUSTOMS',
+  LOADING: 'LOADING',
+  WAREHOUSE: 'WAREHOUSE',
+  STORAGE: 'STORAGE',
+  INSPECTION: 'INSPECTION',
+  ADMINISTRATIVE: 'ADMINISTRATIVE',
+  OTHER: 'OTHER'
+};
+
+exports.ExpenseStatus = exports.$Enums.ExpenseStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  PAID: 'PAID',
+  UNPAID: 'UNPAID',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.LetterOfCreditStatus = exports.$Enums.LetterOfCreditStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  ISSUED: 'ISSUED',
+  ACTIVE: 'ACTIVE',
+  DOCUMENTS_SUBMITTED: 'DOCUMENTS_SUBMITTED',
+  UNDER_BANK_REVIEW: 'UNDER_BANK_REVIEW',
+  ACCEPTED: 'ACCEPTED',
+  PAYMENT_PENDING: 'PAYMENT_PENDING',
+  PAYMENT_COMPLETED: 'PAYMENT_COMPLETED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED',
+  CLOSED: 'CLOSED'
 };
 
 exports.Prisma.ModelName = {
@@ -1204,7 +1441,12 @@ exports.Prisma.ModelName = {
   OutboxEvent: 'OutboxEvent',
   SyncOperation: 'SyncOperation',
   SystemSetting: 'SystemSetting',
-  Organization: 'Organization'
+  Organization: 'Organization',
+  PurchaseOrder: 'PurchaseOrder',
+  PurchaseOrderLine: 'PurchaseOrderLine',
+  PurchaseOrderEvent: 'PurchaseOrderEvent',
+  Expense: 'Expense',
+  LetterOfCredit: 'LetterOfCredit'
 };
 
 /**

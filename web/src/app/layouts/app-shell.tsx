@@ -7,12 +7,12 @@ import { GlobalSearch } from '@/features/search/components/global-search'
 export function AppShell() {
   return (
     <ShellProvider>
-      <div className="flex h-dvh max-h-dvh overflow-hidden bg-app-bg">
+      <div className="fixed inset-0 flex overflow-hidden bg-app-bg">
         <Sidebar />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <TopHeader />
-          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6">
-            <div className="mx-auto w-full max-w-[1600px] min-w-0">
+          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3 sm:p-4 lg:p-6">
+            <div className="mx-auto w-full max-w-[1600px] min-w-0 pb-2">
               <Outlet />
             </div>
           </main>

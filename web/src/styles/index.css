@@ -1,24 +1,26 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Brand colors */
-  --color-navy: #102a43;
-  --color-sidebar: #0b1f33;
-  --color-teal: #0f766e;
-  --color-teal-hover: #115e59;
-  --color-app-bg: #f6f8fb;
+  /* Brand — higher-contrast ink + signal teal */
+  --color-navy: #0a1929;
+  --color-navy-hover: #06111c;
+  --color-sidebar: #06111c;
+  --color-teal: #0a8f82;
+  --color-teal-hover: #07756b;
+  --color-teal-soft: #d8f3ef;
+  --color-app-bg: #e8eef4;
   --color-surface: #ffffff;
-  --color-text: #172b4d;
-  --color-text-secondary: #64748b;
-  --color-border: #e2e8f0;
-  --color-muted: #f1f5f9;
-  --color-amber: #c08735;
+  --color-text: #0a1929;
+  --color-text-secondary: #3d5166;
+  --color-border: #b8c7d6;
+  --color-muted: #dce5ee;
+  --color-amber: #b86e14;
 
-  /* Semantic */
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
-  --color-info: #2563eb;
+  /* Semantic — saturated for clear status contrast */
+  --color-success: #0f7a3a;
+  --color-warning: #a65a08;
+  --color-danger: #c01d1d;
+  --color-info: #1a5fd0;
 
   /* shadcn/ui token mapping */
   --color-background: var(--color-app-bg);
@@ -32,8 +34,8 @@
   --color-secondary: var(--color-muted);
   --color-secondary-foreground: var(--color-text);
   --color-muted-foreground: var(--color-text-secondary);
-  --color-accent: var(--color-muted);
-  --color-accent-foreground: var(--color-text);
+  --color-accent: var(--color-teal-soft);
+  --color-accent-foreground: var(--color-teal-hover);
   --color-destructive: var(--color-danger);
   --color-destructive-foreground: #ffffff;
   --color-input: var(--color-border);
@@ -61,27 +63,38 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     height: 100%;
+    width: 100%;
+    overflow: hidden;
   }
 
   body {
     margin: 0;
-    min-height: 100%;
-    min-height: 100dvh;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
     background-color: var(--color-app-bg);
     color: var(--color-text);
     font-size: 14px;
     line-height: 1.5;
-    overflow-x: hidden;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   #root {
-    min-height: 100%;
-    min-height: 100dvh;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    isolation: isolate;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
+  }
+
+  a {
+    color: var(--color-teal-hover);
   }
 
   .tabular-nums {
@@ -103,11 +116,26 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: #94a3b8 transparent;
   }
 
   .font-display {
     font-family: var(--font-display);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .table-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .table-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #94a3b8;
   }
 }
 
@@ -123,8 +151,8 @@
     height: 22rem;
     z-index: 0;
     background:
-      radial-gradient(ellipse 70% 55% at 12% 0%, rgba(15, 118, 110, 0.1), transparent 60%),
-      radial-gradient(ellipse 45% 40% at 88% 10%, rgba(16, 42, 67, 0.08), transparent 55%);
+      radial-gradient(ellipse 70% 55% at 12% 0%, rgba(10, 143, 130, 0.14), transparent 60%),
+      radial-gradient(ellipse 45% 40% at 88% 10%, rgba(10, 25, 41, 0.1), transparent 55%);
   }
 
   .dashboard-ops > *:not(.dash-atmosphere) {
@@ -134,10 +162,10 @@
 
   .dash-panel {
     border-radius: 14px;
-    border: 1px solid color-mix(in srgb, var(--color-border) 90%, var(--color-navy));
+    border: 1px solid color-mix(in srgb, var(--color-border) 75%, var(--color-navy));
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 248, 251, 0.92));
-    box-shadow: 0 10px 28px rgba(16, 42, 67, 0.05);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(232, 238, 244, 0.94));
+    box-shadow: 0 10px 28px rgba(10, 25, 41, 0.07);
   }
 
   .dash-rise {

@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { ReceivableLine } from '@/types/entities'
 import { useReceivablesList } from '../hooks/use-receivables'
@@ -61,10 +63,25 @@ export function ReceivablesListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const filteredRows = useMemo(
+    () => filterByDate(query.data?.data ?? [], (row) => row.dueDate),
+    [query.data?.data, filterByDate],
+  )
+
 
   return (
     <div>
       <PageHeader title="Receivables" description="Outstanding invoice balances and aging indicators." />
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+      />
+
       <div className="mb-4">
         <SearchInput
           value={state.search}
@@ -75,8 +92,8 @@ export function ReceivablesListPage() {
       </div>
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

@@ -1,11 +1,16 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DataFilterBar } from '@/components/shared/data-filter-bar'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDataFilter } from '@/hooks/use-data-filter'
+import { DEFAULT_SUPPLIER_OPTIONS } from '@/features/shared/data-filter'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { ImportShipment } from '@/types/entities'
 import { useImportsList } from '../hooks/use-imports'
@@ -40,12 +45,44 @@ export function ImportsListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const { dataFilter, setDataFilter, filterByData } = useDataFilter()
+  const filteredRows = useMemo(() => {
+    const byDate = filterByDate(query.data?.data ?? [], (row) => [row.expectedArrival, row.updatedAt, row.createdAt])
+    return filterByData(byDate, (row) => ({ supplier: row.supplierName, status: row.status }))
+  }, [query.data?.data, filterByDate, filterByData])
+
 
   return (
     <div>
       <PageHeader
         title="Import shipments"
         description="Inbound purchase orders, logistics status, and landed cost."
+      />
+
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+      />
+
+      <DataFilterBar
+        value={dataFilter}
+        onChange={(next) => {
+          setDataFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+        showSupplier
+        supplierOptions={DEFAULT_SUPPLIER_OPTIONS}
+        statusOptions={[
+          { value: 'in_transit', label: 'In transit' },
+          { value: 'ordered', label: 'Ordered' },
+          { value: 'arrived', label: 'Arrived' },
+        ]}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -72,8 +109,8 @@ export function ImportsListPage() {
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

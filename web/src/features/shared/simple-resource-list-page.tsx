@@ -1,10 +1,29 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DataFilterBar } from '@/components/shared/data-filter-bar'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
+import { RecordRefLink } from '@/components/shared/related-records-card'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
+import {
+  DEFAULT_PRODUCT_OPTIONS,
+  DEFAULT_PURCHASE_ORDER_OPTIONS,
+  DEFAULT_SUPPLIER_OPTIONS,
+  DEFAULT_TENDER_OPTIONS,
+  EMPTY_DATA_FILTER,
+  matchesDataFilter,
+  type DataFilterValue,
+} from '@/features/shared/data-filter'
+import {
+  EMPTY_DATE_TIME_FILTER,
+  isWithinDateTimeFilter,
+  type DateTimeFilterValue,
+} from '@/features/shared/date-range'
+import { resolveReferencePath } from '@/features/shared/linked-workflow'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { api } from '@/services/api/client'
@@ -18,6 +37,8 @@ export type SimpleColumn =
   | { key: string; header: string; type: 'money'; currencyKey?: string }
   | { key: string; header: string; type: 'boolean' }
   | { key: string; header: string; type: 'number' }
+  | { key: string; header: string; type: 'ref' }
+  | { key: string; header: string; type: 'link'; pathPrefix: string; idKey?: string }
 
 interface SimpleResourceListPageProps {
   title: string
@@ -28,6 +49,20 @@ interface SimpleResourceListPageProps {
   searchPlaceholder?: string
   statusFilterOptions?: { value: string; label: string }[]
   defaultSortId?: string
+  /** Field used for date/time filtering (e.g. createdAt, issuedAt, scheduledDate). */
+  dateFilterField?: string
+  showTimeFilter?: boolean
+  /** Enable tender/supplier/product/PO/status data filters. */
+  showDataFilters?: boolean
+  showTenderFilter?: boolean
+  showSupplierFilter?: boolean
+  showProductFilter?: boolean
+  showPurchaseOrderFilter?: boolean
+  tenderField?: string
+  supplierField?: string
+  productField?: string
+  purchaseOrderField?: string
+  statusField?: string
 }
 
 function listResource<T>(
@@ -59,11 +94,25 @@ export function SimpleResourceListPage({
   searchPlaceholder = 'Search…',
   statusFilterOptions,
   defaultSortId = 'updatedAt',
+  dateFilterField = 'updatedAt',
+  showTimeFilter = true,
+  showDataFilters = true,
+  showTenderFilter = false,
+  showSupplierFilter = false,
+  showProductFilter = false,
+  showPurchaseOrderFilter = false,
+  tenderField = 'tenderNumber',
+  supplierField = 'supplierName',
+  productField = 'productName',
+  purchaseOrderField = 'purchaseOrderNumber',
+  statusField = 'status',
 }: SimpleResourceListPageProps) {
   const { state, setState } = useUrlTableState({
     pageSize: 20,
     sorting: [{ id: defaultSortId, desc: true }],
   })
+  const [dateFilter, setDateFilter] = useState<DateTimeFilterValue>(EMPTY_DATE_TIME_FILTER)
+  const [dataFilter, setDataFilter] = useState<DataFilterValue>(EMPTY_DATA_FILTER)
 
   const query = useQuery({
     queryKey: [
@@ -90,6 +139,38 @@ export function SimpleResourceListPage({
       ),
     placeholderData: (prev) => prev,
   })
+
+  const filteredRows = useMemo(() => {
+    let rows = query.data?.data ?? []
+    if (dateFilterField) {
+      rows = rows.filter((row) =>
+        isWithinDateTimeFilter(row[dateFilterField] as string | undefined, dateFilter),
+      )
+    }
+    if (showDataFilters) {
+      rows = rows.filter((row) =>
+        matchesDataFilter(dataFilter, {
+          tender: row[tenderField] as string | undefined,
+          supplier: row[supplierField] as string | undefined,
+          product: row[productField] as string | undefined,
+          purchaseOrder: row[purchaseOrderField] as string | undefined,
+          status: (row[statusField] as string | undefined) ?? (row.status as string | undefined),
+        }),
+      )
+    }
+    return rows
+  }, [
+    query.data?.data,
+    dateFilter,
+    dateFilterField,
+    dataFilter,
+    showDataFilters,
+    tenderField,
+    supplierField,
+    productField,
+    purchaseOrderField,
+    statusField,
+  ])
 
   const columns = useMemo<ColumnDef<Record<string, unknown>>[]>(
     () =>
@@ -122,6 +203,22 @@ export function SimpleResourceListPage({
           if (col.type === 'number') {
             return <span className="tabular-nums">{value == null ? '—' : String(value)}</span>
           }
+          if (col.type === 'ref') {
+            if (value == null || value === '') return '—'
+            const reference = String(value)
+            return <RecordRefLink reference={reference} to={resolveReferencePath(reference)} />
+          }
+          if (col.type === 'link') {
+            if (value == null || value === '') return '—'
+            const id = String(cellValue(row.original, col.idKey ?? 'id') ?? '')
+            const to = id ? `${col.pathPrefix}/${id}` : undefined
+            if (!to) return String(value)
+            return (
+              <Link to={to} className="font-medium text-navy hover:underline">
+                {String(value)}
+              </Link>
+            )
+          }
           return value == null || value === '' ? '—' : String(value)
         },
       })),
@@ -129,10 +226,45 @@ export function SimpleResourceListPage({
   )
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader title={title} description={description} />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        showTime={showTimeFilter}
+      />
+
+      {showDataFilters ? (
+        <DataFilterBar
+          value={dataFilter}
+          onChange={(next) => {
+            setDataFilter(next)
+            setState({ page: 1 })
+          }}
+          showTender={showTenderFilter}
+          showSupplier={showSupplierFilter}
+          showProduct={showProductFilter}
+          showPurchaseOrder={showPurchaseOrderFilter}
+          showStatus={Boolean(statusFilterOptions?.length) || true}
+          tenderOptions={DEFAULT_TENDER_OPTIONS}
+          supplierOptions={DEFAULT_SUPPLIER_OPTIONS}
+          productOptions={DEFAULT_PRODUCT_OPTIONS}
+          purchaseOrderOptions={DEFAULT_PURCHASE_ORDER_OPTIONS}
+          statusOptions={
+            statusFilterOptions ?? [
+              { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Inactive' },
+              { value: 'draft', label: 'Draft' },
+            ]
+          }
+        />
+      ) : null}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchInput
           value={state.search}
           onChange={(search) => setState({ search, page: 1 })}
@@ -160,8 +292,8 @@ export function SimpleResourceListPage({
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

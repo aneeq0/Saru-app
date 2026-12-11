@@ -17,58 +17,45 @@ function LazyPage({ children }: { children: React.ReactNode }) {
 }
 
 const DashboardPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DashboardPage')
-const TasksPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TasksPage')
+const TenderDashboardPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TenderDashboardPage')
+const StockDashboardPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockDashboardPage')
+const DeliveryDashboardPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DeliveryDashboardPage')
 const NotificationsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'NotificationsPage')
 const ProductsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ProductsPage')
 const ProductDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ProductDetailPage')
 const ProductFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ProductFormPage')
-const CategoriesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'CategoriesPage')
 const SuppliersPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'SuppliersPage')
 const SupplierDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'SupplierDetailPage')
 const ManufacturersPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ManufacturersPage')
-const DepartmentsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DepartmentsPage')
-const ImportsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ImportsPage')
-const ImportDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ImportDetailPage')
-const ReceiptsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ReceiptsPage')
-const WarehousesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'WarehousesPage')
-const InventoryStockPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'InventoryStockPage')
-const StockMovementsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockMovementsPage')
-const ReservationsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ReservationsPage')
-const StockCountsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockCountsPage')
-const TransfersPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TransfersPage')
-const QualityPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'QualityPage')
+const ManufacturerDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ManufacturerDetailPage')
 const TendersPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TendersPage')
 const TenderDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TenderDetailPage')
 const TenderFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TenderFormPage')
-const ManufacturerDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ManufacturerDetailPage')
-const DepartmentDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DepartmentDetailPage')
-const SecurityDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'SecurityDetailPage')
-const DeliveryDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DeliveryDetailPage')
-const PaymentDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'PaymentDetailPage')
-const BidsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'BidsPage')
-const ContractsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ContractsPage')
-const ContractDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ContractDetailPage')
-const TenderCompliancePage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TenderCompliancePage')
-const SecuritiesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'SecuritiesPage')
+const CdrPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'CdrPage')
+const CdrDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'CdrDetailPage')
+const CdrFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'CdrFormPage')
+const PurchaseOrdersPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'PurchaseOrdersPage')
+const PurchaseOrderDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'PurchaseOrderDetailPage')
+const PurchaseOrderFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'PurchaseOrderFormPage')
+const ExpensesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ExpensesPage')
+const ExpenseDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ExpenseDetailPage')
+const ExpenseFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ExpenseFormPage')
 const DeliveriesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DeliveriesPage')
-const ChallansPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ChallansPage')
-const InvoicesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'InvoicesPage')
-const InvoiceDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'InvoiceDetailPage')
-const PaymentsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'PaymentsPage')
-const ReceivablesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ReceivablesPage')
+const DeliveryDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DeliveryDetailPage')
+const StockTransitPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockTransitPage')
+const StockTransitDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockTransitDetailPage')
+const LettersOfCreditPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'LettersOfCreditPage')
+const LetterOfCreditDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'LetterOfCreditDetailPage')
+const LetterOfCreditFormPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'LetterOfCreditFormPage')
+const StockInHandPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'StockInHandPage')
 const DocumentsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'DocumentsPage')
 const ReportsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ReportsPage')
-const AnalyticsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'AnalyticsPage')
+const ReportDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ReportDetailPage')
 const EmployeesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'EmployeesPage')
 const EmployeeDetailPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'EmployeeDetailPage')
 const RolesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'RolesPage')
-const ApprovalsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'ApprovalsPage')
-const TemplatesPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'TemplatesPage')
-const NotificationConfigPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'NotificationConfigPage')
 const CompanySettingsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'CompanySettingsPage')
 const AuditPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'AuditPage')
-const IntegrationsPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'IntegrationsPage')
-const SystemHealthPage = lazyNamed(() => import('@/app/router/lazy-pages'), 'SystemHealthPage')
 
 function withSuspense(element: React.ReactNode) {
   return <LazyPage>{element}</LazyPage>
@@ -77,59 +64,46 @@ function withSuspense(element: React.ReactNode) {
 const protectedChildren: RouteObject[] = [
   { index: true, element: <Navigate to="/dashboard" replace /> },
   { path: 'dashboard', element: withSuspense(<DashboardPage />) },
-  { path: 'tasks', element: withSuspense(<TasksPage />) },
+  { path: 'dashboard/tenders', element: withSuspense(<TenderDashboardPage />) },
+  { path: 'dashboard/stock', element: withSuspense(<StockDashboardPage />) },
+  { path: 'dashboard/deliveries', element: withSuspense(<DeliveryDashboardPage />) },
   { path: 'notifications', element: withSuspense(<NotificationsPage />) },
+  { path: 'manufacturers', element: withSuspense(<ManufacturersPage />) },
+  { path: 'manufacturers/:id', element: withSuspense(<ManufacturerDetailPage />) },
+  { path: 'suppliers', element: withSuspense(<SuppliersPage />) },
+  { path: 'suppliers/:id', element: withSuspense(<SupplierDetailPage />) },
   { path: 'products', element: withSuspense(<ProductsPage />) },
   { path: 'products/new', element: withSuspense(<ProductFormPage />) },
   { path: 'products/:id/edit', element: withSuspense(<ProductFormPage />) },
   { path: 'products/:id', element: withSuspense(<ProductDetailPage />) },
-  { path: 'categories', element: withSuspense(<CategoriesPage />) },
-  { path: 'suppliers', element: withSuspense(<SuppliersPage />) },
-  { path: 'suppliers/:id', element: withSuspense(<SupplierDetailPage />) },
-  { path: 'manufacturers', element: withSuspense(<ManufacturersPage />) },
-  { path: 'manufacturers/:id', element: withSuspense(<ManufacturerDetailPage />) },
-  { path: 'departments', element: withSuspense(<DepartmentsPage />) },
-  { path: 'departments/:id', element: withSuspense(<DepartmentDetailPage />) },
-  { path: 'imports', element: withSuspense(<ImportsPage />) },
-  { path: 'imports/:id', element: withSuspense(<ImportDetailPage />) },
-  { path: 'receipts', element: withSuspense(<ReceiptsPage />) },
-  { path: 'warehouses', element: withSuspense(<WarehousesPage />) },
-  { path: 'inventory/stock', element: withSuspense(<InventoryStockPage />) },
-  { path: 'inventory/movements', element: withSuspense(<StockMovementsPage />) },
-  { path: 'inventory/reservations', element: withSuspense(<ReservationsPage />) },
-  { path: 'inventory/stock-counts', element: withSuspense(<StockCountsPage />) },
-  { path: 'inventory/transfers', element: withSuspense(<TransfersPage />) },
-  { path: 'quality', element: withSuspense(<QualityPage />) },
   { path: 'tenders', element: withSuspense(<TendersPage />) },
   { path: 'tenders/new', element: withSuspense(<TenderFormPage />) },
   { path: 'tenders/:id', element: withSuspense(<TenderDetailPage />) },
-  { path: 'bids', element: withSuspense(<BidsPage />) },
-  { path: 'contracts', element: withSuspense(<ContractsPage />) },
-  { path: 'contracts/:id', element: withSuspense(<ContractDetailPage />) },
-  { path: 'tender-compliance', element: withSuspense(<TenderCompliancePage />) },
-  { path: 'securities', element: withSuspense(<SecuritiesPage />) },
-  { path: 'securities/:id', element: withSuspense(<SecurityDetailPage />) },
+  { path: 'cdr', element: withSuspense(<CdrPage />) },
+  { path: 'cdr/new', element: withSuspense(<CdrFormPage />) },
+  { path: 'cdr/:id', element: withSuspense(<CdrDetailPage />) },
+  { path: 'purchase-orders', element: withSuspense(<PurchaseOrdersPage />) },
+  { path: 'purchase-orders/new', element: withSuspense(<PurchaseOrderFormPage />) },
+  { path: 'purchase-orders/:id', element: withSuspense(<PurchaseOrderDetailPage />) },
+  { path: 'expenses', element: withSuspense(<ExpensesPage />) },
+  { path: 'expenses/new', element: withSuspense(<ExpenseFormPage />) },
+  { path: 'expenses/:id', element: withSuspense(<ExpenseDetailPage />) },
   { path: 'deliveries', element: withSuspense(<DeliveriesPage />) },
   { path: 'deliveries/:id', element: withSuspense(<DeliveryDetailPage />) },
-  { path: 'challans', element: withSuspense(<ChallansPage />) },
-  { path: 'invoices', element: withSuspense(<InvoicesPage />) },
-  { path: 'invoices/:id', element: withSuspense(<InvoiceDetailPage />) },
-  { path: 'payments', element: withSuspense(<PaymentsPage />) },
-  { path: 'payments/:id', element: withSuspense(<PaymentDetailPage />) },
-  { path: 'receivables', element: withSuspense(<ReceivablesPage />) },
+  { path: 'stock-transit', element: withSuspense(<StockTransitPage />) },
+  { path: 'stock-transit/:id', element: withSuspense(<StockTransitDetailPage />) },
+  { path: 'letters-of-credit', element: withSuspense(<LettersOfCreditPage />) },
+  { path: 'letters-of-credit/new', element: withSuspense(<LetterOfCreditFormPage />) },
+  { path: 'letters-of-credit/:id', element: withSuspense(<LetterOfCreditDetailPage />) },
+  { path: 'stock-in-hand', element: withSuspense(<StockInHandPage />) },
   { path: 'documents', element: withSuspense(<DocumentsPage />) },
   { path: 'reports', element: withSuspense(<ReportsPage />) },
-  { path: 'analytics', element: withSuspense(<AnalyticsPage />) },
-  { path: 'approvals', element: withSuspense(<ApprovalsPage />) },
+  { path: 'reports/:reportId', element: withSuspense(<ReportDetailPage />) },
   { path: 'admin/employees', element: withSuspense(<EmployeesPage />) },
   { path: 'admin/employees/:id', element: withSuspense(<EmployeeDetailPage />) },
   { path: 'admin/roles', element: withSuspense(<RolesPage />) },
-  { path: 'admin/templates', element: withSuspense(<TemplatesPage />) },
-  { path: 'admin/notifications', element: withSuspense(<NotificationConfigPage />) },
   { path: 'admin/settings', element: withSuspense(<CompanySettingsPage />) },
   { path: 'admin/audit', element: withSuspense(<AuditPage />) },
-  { path: 'admin/integrations', element: withSuspense(<IntegrationsPage />) },
-  { path: 'admin/system-health', element: withSuspense(<SystemHealthPage />) },
 ]
 
 export const appRouter = createBrowserRouter([

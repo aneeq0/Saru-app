@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import * as argon2 from 'argon2';
+import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
 import { AuthChannel, UserStatus } from '@saru/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppError, ErrorCodes } from '../common/errors/app-error';
@@ -87,7 +87,7 @@ export class AuthService {
       );
     }
 
-    const valid = await argon2.verify(
+    const valid = await argon2Verify(
       user.credential.passwordHash,
       params.password,
     );
@@ -441,7 +441,7 @@ export class AuthService {
       );
     }
 
-    const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
+    const passwordHash = await argon2Hash(password);
     await this.prisma.$transaction([
       this.prisma.userCredential.update({
         where: { userId: record.userId },
@@ -471,16 +471,14 @@ export class AuthService {
     const cred = await this.prisma.userCredential.findUnique({
       where: { userId },
     });
-    if (!cred || !(await argon2.verify(cred.passwordHash, currentPassword))) {
+    if (!cred || !(await argon2Verify(cred.passwordHash, currentPassword))) {
       throw new AppError(
         ErrorCodes.INVALID_CREDENTIALS,
         'Current password is incorrect',
         400,
       );
     }
-    const passwordHash = await argon2.hash(newPassword, {
-      type: argon2.argon2id,
-    });
+    const passwordHash = await argon2Hash(newPassword);
     await this.prisma.userCredential.update({
       where: { userId },
       data: { passwordHash, failedAttempts: 0, lockedUntil: null },

@@ -23,6 +23,7 @@ enum SystemRoleCode {
   OWNER
   TENDER_MANAGER
   IMPORT_MANAGER
+  PROCUREMENT_OFFICER
   INVENTORY_MANAGER
   DOCUMENTATION_OFFICER
   ACCOUNTS_OFFICER
@@ -45,11 +46,20 @@ enum EntityLifecycleStatus {
 enum ShipmentStatus {
   DRAFT
   ORDERED
+  SHIPMENT_PENDING
+  READY_FOR_SHIPMENT
+  SHIPPED
   IN_TRANSIT
   ARRIVED
+  ARRIVED_AT_PORT
+  UNDER_CUSTOMS_CLEARANCE
+  CUSTOMS_CLEARED
   PARTIALLY_RECEIVED
   RECEIVED
+  RECEIVED_AT_WAREHOUSE
   DISCREPANCY
+  DELAYED
+  RETURNED
   CLOSED
   CANCELLED
 }
@@ -88,14 +98,22 @@ enum MovementType {
 
 enum TenderStatus {
   DRAFT
+  NEW
   PREPARING
   COMPLIANCE_REVIEW
   READY
+  APPLIED
   SUBMITTED
   UNDER_EVALUATION
+  TECHNICAL_EVALUATION
+  FINANCIAL_EVALUATION
+  ACCEPTED
+  REJECTED
   AWARDED
   PARTIALLY_AWARDED
+  NON_AWARDED
   LOST
+  PENDING_DECISION
   CANCELLED
   CLOSED
 }
@@ -118,10 +136,18 @@ enum SecurityInstrumentType {
 
 enum SecurityInstrumentStatus {
   DRAFT
+  PENDING
   ISSUED
+  SUBMITTED
+  UNDER_VERIFICATION
+  VERIFIED
+  ACCEPTED
+  REJECTED
   ACTIVE
   RELEASE_REQUESTED
   RELEASED
+  REFUNDED
+  ENCASHED
   EXPIRED
   FORFEITED
   CANCELLED
@@ -129,15 +155,99 @@ enum SecurityInstrumentStatus {
 
 enum DeliveryStatus {
   DRAFT
+  PENDING
   ASSIGNED
   PICKING
   READY
+  READY_FOR_DISPATCH
   DISPATCHED
+  IN_TRANSIT
+  PARTIALLY_DELIVERED
   DELIVERED
   PARTIAL
+  DELAYED
   EXCEPTION
   RETURNED
+  COMPLETED
   CANCELLED
+}
+
+enum PartnerStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BLACKLISTED
+}
+
+enum ProductRegistrationStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ACTIVE
+  INACTIVE
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  ISSUED
+  SENT_TO_SUPPLIER
+  ACKNOWLEDGED
+  UNDER_PROCESS
+  PARTIALLY_FULFILLED
+  FULLY_FULFILLED
+  COMPLETED
+  ON_HOLD
+  REJECTED
+  CANCELLED
+}
+
+enum ExpenseCategory {
+  TENDER_FEES
+  CDR_CHARGES
+  BANK_CHARGES
+  DOCUMENTATION
+  TRANSPORTATION
+  SHIPPING
+  CUSTOMS
+  LOADING
+  WAREHOUSE
+  STORAGE
+  INSPECTION
+  ADMINISTRATIVE
+  OTHER
+}
+
+enum ExpenseStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PAID
+  UNPAID
+  PARTIALLY_PAID
+  REJECTED
+  CANCELLED
+}
+
+enum LetterOfCreditStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ISSUED
+  ACTIVE
+  DOCUMENTS_SUBMITTED
+  UNDER_BANK_REVIEW
+  ACCEPTED
+  PAYMENT_PENDING
+  PAYMENT_COMPLETED
+  EXPIRED
+  CANCELLED
+  CLOSED
 }
 
 enum InvoiceStatus {
@@ -403,24 +513,35 @@ model Manufacturer {
 }
 
 model Supplier {
-  id                   String                @id @default(uuid()) @db.Uuid
-  code                 String                @unique
+  id                   String        @id @default(uuid()) @db.Uuid
+  code                 String        @unique
   name                 String
+  companyName          String?
   country              String
+  city                 String?
+  businessAddress      String?
   contactName          String?
   email                String?
   phone                String?
-  status               EntityLifecycleStatus @default(ACTIVE)
-  onTimeDeliveryRate   Decimal?              @db.Decimal(5, 2)
-  discrepancyRate      Decimal?              @db.Decimal(5, 2)
-  rejectedQuantityRate Decimal?              @db.Decimal(5, 2)
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
-  createdBy            String?               @db.Uuid
-  updatedBy            String?               @db.Uuid
-  version              Int                   @default(1)
+  ntn                  String?
+  strn                 String?
+  bankDetails          String?
+  paymentInfo          String?
+  category             String?
+  status               PartnerStatus @default(ACTIVE)
+  onTimeDeliveryRate   Decimal?      @db.Decimal(5, 2)
+  discrepancyRate      Decimal?      @db.Decimal(5, 2)
+  rejectedQuantityRate Decimal?      @db.Decimal(5, 2)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  createdBy            String?       @db.Uuid
+  updatedBy            String?       @db.Uuid
+  version              Int           @default(1)
 
-  shipments ImportShipment[]
+  shipments       ImportShipment[]
+  purchaseOrders  PurchaseOrder[]
+  expenses        Expense[]
+  lettersOfCredit LetterOfCredit[]
 
   @@index([status])
   @@index([name])
@@ -457,30 +578,40 @@ model UnitOfMeasure {
 }
 
 model Product {
-  id              String                @id @default(uuid()) @db.Uuid
-  sku             String                @unique
+  id              String                    @id @default(uuid()) @db.Uuid
+  sku             String                    @unique
   name            String
   description     String?
-  categoryId      String                @db.Uuid
-  manufacturerId  String                @db.Uuid
+  categoryId      String                    @db.Uuid
+  manufacturerId  String                    @db.Uuid
   brand           String?
+  modelNumber     String?
   countryOfOrigin String?
   packagingUnit   String
   barcode         String?
   taxClass        String?
-  status          EntityLifecycleStatus @default(ACTIVE)
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
-  createdBy       String?               @db.Uuid
-  updatedBy       String?               @db.Uuid
-  version         Int                   @default(1)
+  purchasePrice   Decimal?                  @db.Decimal(18, 6)
+  sellingPrice    Decimal?                  @db.Decimal(18, 6)
+  quotedPrice     Decimal?                  @db.Decimal(18, 6)
+  taxPercentage   Decimal?                  @db.Decimal(5, 2)
+  discount        Decimal?                  @db.Decimal(18, 6)
+  currency        String                    @default("PKR")
+  warrantyInfo    String?
+  expiryInfo      String?
+  status          ProductRegistrationStatus @default(ACTIVE)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  createdBy       String?                   @db.Uuid
+  updatedBy       String?                   @db.Uuid
+  version         Int                       @default(1)
 
-  category      Category             @relation(fields: [categoryId], references: [id])
-  manufacturer  Manufacturer         @relation(fields: [manufacturerId], references: [id])
-  variants      ProductVariant[]
-  shipmentLines ImportShipmentLine[]
-  tenderLines   TenderLine[]
-  contractLines ContractLine[]
+  category           Category             @relation(fields: [categoryId], references: [id])
+  manufacturer       Manufacturer         @relation(fields: [manufacturerId], references: [id])
+  variants           ProductVariant[]
+  shipmentLines      ImportShipmentLine[]
+  tenderLines        TenderLine[]
+  contractLines      ContractLine[]
+  purchaseOrderLines PurchaseOrderLine[]
 
   @@index([status])
   @@index([categoryId])
@@ -656,31 +787,39 @@ model StockReservation {
 // ─── Imports & Receiving ──────────────────────────────────────────────────────
 
 model ImportShipment {
-  id               String         @id @default(uuid()) @db.Uuid
-  reference        String         @unique
-  supplierId       String         @db.Uuid
-  supplierOrderRef String?
-  shippingMethod   String
-  expectedArrival  DateTime?      @db.Date
-  actualArrival    DateTime?      @db.Date
-  currency         String         @default("USD")
-  exchangeRate     Decimal        @default(1) @db.Decimal(18, 8)
-  status           ShipmentStatus @default(DRAFT)
-  notes            String?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  createdBy        String?        @db.Uuid
-  updatedBy        String?        @db.Uuid
-  version          Int            @default(1)
+  id                   String         @id @default(uuid()) @db.Uuid
+  reference            String         @unique
+  supplierId           String         @db.Uuid
+  purchaseOrderId      String?        @db.Uuid
+  supplierOrderRef     String?
+  shippingMethod       String
+  shippingCompany      String?
+  trackingNumber       String?
+  currentLocation      String?
+  destinationWarehouse String?
+  expectedArrival      DateTime?      @db.Date
+  actualArrival        DateTime?      @db.Date
+  currency             String         @default("USD")
+  exchangeRate         Decimal        @default(1) @db.Decimal(18, 8)
+  status               ShipmentStatus @default(DRAFT)
+  notes                String?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  createdBy            String?        @db.Uuid
+  updatedBy            String?        @db.Uuid
+  version              Int            @default(1)
 
-  supplier      Supplier              @relation(fields: [supplierId], references: [id])
-  lines         ImportShipmentLine[]
-  receipts      GoodsReceipt[]
-  discrepancies ReceiptDiscrepancy[]
-  costs         LandedCostComponent[]
+  supplier        Supplier              @relation(fields: [supplierId], references: [id])
+  purchaseOrder   PurchaseOrder?        @relation(fields: [purchaseOrderId], references: [id])
+  lines           ImportShipmentLine[]
+  receipts        GoodsReceipt[]
+  discrepancies   ReceiptDiscrepancy[]
+  costs           LandedCostComponent[]
+  lettersOfCredit LetterOfCredit[]
 
   @@index([status])
   @@index([supplierId])
+  @@index([purchaseOrderId])
   @@index([expectedArrival])
 }
 
@@ -798,12 +937,14 @@ model Tender {
   updatedBy          String?      @db.Uuid
   version            Int          @default(1)
 
-  department Department            @relation(fields: [departmentId], references: [id])
-  lines      TenderLine[]
-  bids       TenderBid[]
-  contracts  Contract[]
-  securities SecurityInstrument[]
-  checklist  TenderChecklistItem[]
+  department     Department            @relation(fields: [departmentId], references: [id])
+  lines          TenderLine[]
+  bids           TenderBid[]
+  contracts      Contract[]
+  securities     SecurityInstrument[]
+  checklist      TenderChecklistItem[]
+  purchaseOrders PurchaseOrder[]
+  expenses       Expense[]
 
   @@index([status])
   @@index([departmentId])
@@ -960,24 +1101,32 @@ model ContractAmendment {
 }
 
 model SecurityInstrument {
-  id          String                   @id @default(uuid()) @db.Uuid
-  reference   String                   @unique
-  type        SecurityInstrumentType
-  status      SecurityInstrumentStatus @default(DRAFT)
-  tenderId    String?                  @db.Uuid
-  contractId  String?                  @db.Uuid
-  issuingBank String?
-  amount      Decimal                  @db.Decimal(18, 6)
-  currency    String                   @default("PKR")
-  beneficiary String?
-  issueDate   DateTime?                @db.Date
-  expiryDate  DateTime?                @db.Date
-  releasedAt  DateTime?
-  notes       String?
-  createdAt   DateTime                 @default(now())
-  updatedAt   DateTime                 @updatedAt
-  createdBy   String?                  @db.Uuid
-  version     Int                      @default(1)
+  id                 String                   @id @default(uuid()) @db.Uuid
+  reference          String                   @unique
+  type               SecurityInstrumentType
+  status             SecurityInstrumentStatus @default(DRAFT)
+  tenderId           String?                  @db.Uuid
+  contractId         String?                  @db.Uuid
+  issuingBank        String?
+  branchName         String?
+  amount             Decimal                  @db.Decimal(18, 6)
+  currency           String                   @default("PKR")
+  beneficiary        String?
+  issuingCompany     String?
+  issueDate          DateTime?                @db.Date
+  expiryDate         DateTime?                @db.Date
+  releasedAt         DateTime?
+  releaseRequestedAt DateTime?
+  refundStatus       String?
+  refundAmount       Decimal?                 @db.Decimal(18, 6)
+  refundDate         DateTime?                @db.Date
+  refundRemarks      String?
+  bankConfirmation   String?
+  notes              String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  createdBy          String?                  @db.Uuid
+  version            Int                      @default(1)
 
   tender   Tender?                   @relation(fields: [tenderId], references: [id])
   contract Contract?                 @relation(fields: [contractId], references: [id])
@@ -1004,31 +1153,38 @@ model SecurityInstrumentEvent {
 // ─── Deliveries ───────────────────────────────────────────────────────────────
 
 model Delivery {
-  id           String         @id @default(uuid()) @db.Uuid
-  reference    String         @unique
-  contractId   String?        @db.Uuid
-  warehouseId  String         @db.Uuid
-  status       DeliveryStatus @default(DRAFT)
-  challanNo    String?
-  vehicleRef   String?
-  driverName   String?
-  assignedToId String?        @db.Uuid
-  scheduledAt  DateTime?
-  dispatchedAt DateTime?
-  deliveredAt  DateTime?
-  notes        String?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  createdBy    String?        @db.Uuid
-  version      Int            @default(1)
+  id               String         @id @default(uuid()) @db.Uuid
+  reference        String         @unique
+  contractId       String?        @db.Uuid
+  purchaseOrderId  String?        @db.Uuid
+  warehouseId      String         @db.Uuid
+  status           DeliveryStatus @default(DRAFT)
+  challanNo        String?
+  shipmentNumber   String?
+  transportCompany String?
+  deliveryLocation String?
+  vehicleRef       String?
+  driverName       String?
+  assignedToId     String?        @db.Uuid
+  scheduledAt      DateTime?
+  dispatchedAt     DateTime?
+  expectedArrival  DateTime?
+  deliveredAt      DateTime?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  createdBy        String?        @db.Uuid
+  version          Int            @default(1)
 
-  contract  Contract?          @relation(fields: [contractId], references: [id])
-  warehouse Warehouse          @relation(fields: [warehouseId], references: [id])
-  lines     DeliveryLine[]
-  evidence  DeliveryEvidence[]
-  returns   DeliveryReturn[]
+  contract      Contract?          @relation(fields: [contractId], references: [id])
+  purchaseOrder PurchaseOrder?     @relation(fields: [purchaseOrderId], references: [id])
+  warehouse     Warehouse          @relation(fields: [warehouseId], references: [id])
+  lines         DeliveryLine[]
+  evidence      DeliveryEvidence[]
+  returns       DeliveryReturn[]
 
   @@index([status])
+  @@index([purchaseOrderId])
   @@index([contractId])
   @@index([warehouseId])
   @@index([assignedToId])
@@ -1366,4 +1522,140 @@ model Organization {
   shortName String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ─── Purchase Orders / Expenses / Letters of Credit ───────────────────────────
+
+model PurchaseOrder {
+  id                   String              @id @default(uuid()) @db.Uuid
+  number               String              @unique
+  orderDate            DateTime            @default(now()) @db.Date
+  tenderId             String?             @db.Uuid
+  supplierId           String              @db.Uuid
+  status               PurchaseOrderStatus @default(DRAFT)
+  paymentTerms         String?
+  deliveryTerms        String?
+  deliveryLocation     String?
+  expectedDeliveryDate DateTime?           @db.Date
+  currency             String              @default("PKR")
+  taxAmount            Decimal             @default(0) @db.Decimal(18, 6)
+  totalAmount          Decimal             @default(0) @db.Decimal(18, 6)
+  notes                String?
+  issuedAt             DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  createdBy            String?             @db.Uuid
+  updatedBy            String?             @db.Uuid
+  version              Int                 @default(1)
+
+  tender          Tender?              @relation(fields: [tenderId], references: [id])
+  supplier        Supplier             @relation(fields: [supplierId], references: [id])
+  lines           PurchaseOrderLine[]
+  events          PurchaseOrderEvent[]
+  shipments       ImportShipment[]
+  deliveries      Delivery[]
+  expenses        Expense[]
+  lettersOfCredit LetterOfCredit[]
+
+  @@index([status])
+  @@index([tenderId])
+  @@index([supplierId])
+  @@index([orderDate])
+}
+
+model PurchaseOrderLine {
+  id              String  @id @default(uuid()) @db.Uuid
+  purchaseOrderId String  @db.Uuid
+  lineNo          Int
+  productId       String? @db.Uuid
+  productCode     String?
+  productName     String
+  quantity        Decimal @db.Decimal(18, 6)
+  unitPrice       Decimal @db.Decimal(18, 6)
+  unit            String
+  taxAmount       Decimal @default(0) @db.Decimal(18, 6)
+  lineTotal       Decimal @db.Decimal(18, 6)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product?      @relation(fields: [productId], references: [id])
+
+  @@unique([purchaseOrderId, lineNo])
+}
+
+model PurchaseOrderEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  purchaseOrderId String    @db.Uuid
+  step            String
+  sequence        Int
+  completedAt     DateTime?
+  notes           String?
+  actorId         String?   @db.Uuid
+  createdAt       DateTime  @default(now())
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@unique([purchaseOrderId, sequence])
+}
+
+model Expense {
+  id               String          @id @default(uuid()) @db.Uuid
+  reference        String          @unique
+  category         ExpenseCategory
+  description      String
+  tenderId         String?         @db.Uuid
+  purchaseOrderId  String?         @db.Uuid
+  supplierId       String?         @db.Uuid
+  expenseDate      DateTime        @db.Date
+  amount           Decimal         @db.Decimal(18, 6)
+  taxAmount        Decimal         @default(0) @db.Decimal(18, 6)
+  currency         String          @default("PKR")
+  paymentMethod    String?
+  paymentReference String?
+  status           ExpenseStatus   @default(DRAFT)
+  remarks          String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  createdBy        String?         @db.Uuid
+  version          Int             @default(1)
+
+  tender        Tender?        @relation(fields: [tenderId], references: [id])
+  purchaseOrder PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  supplier      Supplier?      @relation(fields: [supplierId], references: [id])
+
+  @@index([status])
+  @@index([category])
+  @@index([tenderId])
+  @@index([purchaseOrderId])
+  @@index([expenseDate])
+}
+
+model LetterOfCredit {
+  id                String               @id @default(uuid()) @db.Uuid
+  reference         String               @unique
+  bankName          String
+  issueDate         DateTime?            @db.Date
+  expiryDate        DateTime?            @db.Date
+  amount            Decimal              @db.Decimal(18, 6)
+  currency          String               @default("USD")
+  beneficiary       String?
+  purchaseOrderId   String?              @db.Uuid
+  shipmentId        String?              @db.Uuid
+  supplierId        String?              @db.Uuid
+  requiredDocuments String?
+  paymentStatus     String?
+  status            LetterOfCreditStatus @default(DRAFT)
+  notes             String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  createdBy         String?              @db.Uuid
+  version           Int                  @default(1)
+
+  purchaseOrder PurchaseOrder?  @relation(fields: [purchaseOrderId], references: [id])
+  shipment      ImportShipment? @relation(fields: [shipmentId], references: [id])
+  supplier      Supplier?       @relation(fields: [supplierId], references: [id])
+
+  @@index([status])
+  @@index([purchaseOrderId])
+  @@index([shipmentId])
+  @@index([expiryDate])
 }

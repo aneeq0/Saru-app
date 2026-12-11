@@ -17,7 +17,7 @@ export default function BidsListPage() {
       ]}
       columns={[
         { key: 'reference', header: 'Bid' },
-        { key: 'tenderNumber', header: 'Tender' },
+        { key: 'tenderNumber', header: 'Tender', type: 'ref' },
         { key: 'tenderTitle', header: 'Title' },
         { key: 'totalAmount', header: 'Amount', type: 'money' },
         { key: 'status', header: 'Status', type: 'status' },

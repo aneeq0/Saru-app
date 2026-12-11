@@ -30,6 +30,6 @@ export function UnauthorizedPage({ embedded = false }: UnauthorizedPageProps) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-app-bg p-6">{content}</div>
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-app-bg p-6">{content}</div>
   )
 }

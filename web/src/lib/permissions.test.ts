@@ -32,7 +32,7 @@ describe('permissions', () => {
     expect(hasPermission(inactive, 'dashboard:view')).toBe(false)
   })
 
-  it('allows accounts officer to finalize invoices', () => {
-    expect(hasPermission(user('accounts_officer'), 'invoices:finalize')).toBe(true)
+  it('allows accounts officer to finalize expenses', () => {
+    expect(hasPermission(user('accounts_officer'), 'expenses:finalize')).toBe(true)
   })
 })

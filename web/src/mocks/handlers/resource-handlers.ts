@@ -581,37 +581,33 @@ export const resourceHandlers = [
 
   http.get(`${API}/tasks`, listHandler(() => store.tasks, ['title', 'module', 'relatedReference'])),
 
-  http.get(`${API}/reports/catalog`, async () => {
-    await delay()
-    return HttpResponse.json({
-      isDemo: true,
-      reports: [
-        { id: 'rep-import-pipeline', name: 'Import pipeline summary (Demo)', module: 'imports' },
-        { id: 'rep-inventory-valuation', name: 'Inventory valuation (Demo)', module: 'inventory' },
-        { id: 'rep-tender-pipeline', name: 'Tender pipeline (Demo)', module: 'tenders' },
-        { id: 'rep-ar-aging', name: 'Receivables aging (Demo)', module: 'receivables' },
-        { id: 'rep-audit-trail', name: 'Audit trail export (Demo)', module: 'audit' },
-      ],
-    })
-  }),
-
   http.get(`${API}/employees`, listHandler(() => store.employees, ['employeeCode', 'firstName', 'lastName', 'email'])),
   http.get(`${API}/employees/:id`, detailHandler(() => store.employees)),
   http.post(
     `${API}/employees`,
     createHandler(() => store.employees, 'emp', (body, id, meta) => ({
       id,
-      employeeCode: String(body.employeeCode ?? `SARU-DEMO-${id}`),
+      employeeCode: String(body.employeeCode ?? `SARU-${String(store.employees.length + 1).padStart(3, '0')}`),
       firstName: String(body.firstName ?? 'Demo'),
       lastName: String(body.lastName ?? 'Employee'),
       email: String(body.email ?? `staff.${id}@saru.demo`),
-      role: String(body.role ?? 'Staff'),
+      role: String(body.role ?? 'Auditor'),
       department: body.department as string | undefined,
-      status: (body.status as 'active') ?? 'active',
+      status: (body.status as 'active' | 'inactive' | 'locked') ?? 'active',
       ...meta,
     })),
   ),
   http.patch(`${API}/employees/:id`, patchHandler(() => store.employees)),
+  http.delete(`${API}/employees/:id`, async ({ params }) => {
+    await delay()
+    const session = requireSession()
+    if (session instanceof HttpResponse) return session
+    const id = String(params.id ?? '')
+    const index = store.employees.findIndex((e) => e.id === id)
+    if (index < 0) return error(404, `Employee ${id} not found`)
+    store.employees.splice(index, 1)
+    return HttpResponse.json({ ok: true })
+  }),
 
   http.get(`${API}/audit`, listHandler(() => store.auditLogs, ['user', 'action', 'module', 'recordReference'])),
 
@@ -622,11 +618,17 @@ export const resourceHandlers = [
       organization: DEMO_ORGANIZATION,
       legalName: 'Saru International (Demonstration)',
       tradeName: 'Saru Demo',
+      taxRegistration: 'DEMO-NTN-000000',
       ntn: 'DEMO-NTN-000000',
       strn: 'DEMO-STRN-000000',
-      currency: 'PKR',
+      defaultCurrency: 'PKR',
+      fiscalYearStartMonth: 7,
       timezone: 'Asia/Karachi',
+      supportEmail: 'support@saru.demo',
       address: 'Demo Tower, Block 7, Clifton, Karachi, Pakistan',
+      phone: '+92 21 111 727 786',
+      website: 'https://saru.demo',
+      updatedAt: new Date().toISOString(),
     })
   }),
 
@@ -680,4 +682,193 @@ export const resourceHandlers = [
     listHandler(() => store.integrations, ['name', 'provider', 'notes']),
   ),
   http.get(`${API}/settings/roles`, listHandler(() => store.roles, ['code', 'name', 'description'])),
+  http.get(`${API}/settings/roles/:id`, detailHandler(() => store.roles)),
+  http.patch(`${API}/settings/roles/:id`, async ({ request, params }) => {
+    await delay()
+    const session = requireSession()
+    if (session instanceof HttpResponse) return session
+    const id = String(params.id ?? '')
+    const index = store.roles.findIndex((r) => r.id === id)
+    if (index < 0) return error(404, `Role ${id} not found`)
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    const current = store.roles[index]
+    const permissions = Array.isArray(body.permissions)
+      ? body.permissions.map(String)
+      : current.permissions
+    const next = {
+      ...current,
+      name: body.name != null ? String(body.name) : current.name,
+      description: body.description != null ? String(body.description) : current.description,
+      permissions,
+      permissionCount: permissions?.length ?? current.permissionCount,
+    }
+    store.roles[index] = next
+    return HttpResponse.json(next)
+  }),
+
+  http.get(`${API}/cdr`, listHandler(() => store.securities, ['reference', 'issuingBank', 'beneficiary'])),
+  http.get(`${API}/cdr/:id`, detailHandler(() => store.securities)),
+  http.get(
+    `${API}/purchase-orders`,
+    async () => {
+      await delay()
+      return HttpResponse.json({
+        data: [
+          {
+            id: 'po-1',
+            number: 'PO-2026-0001',
+            supplier: { id: 'sup-001', name: 'Karachi Medical Imports' },
+            tender: { id: 'tnd-001', reference: 'TND-MNHS-2025-041' },
+            status: 'issued',
+            totalAmount: 4250000,
+            expectedDeliveryDate: '2026-04-18',
+          },
+        ],
+        meta: { page: 1, pageSize: 20, total: 1, totalPages: 1, hasNextPage: false, hasPreviousPage: false },
+      })
+    },
+  ),
+  http.get(
+    `${API}/expenses`,
+    async () => {
+      await delay()
+      return HttpResponse.json({
+        data: [
+          {
+            id: 'exp-1',
+            reference: 'EXP-2026-0041',
+            category: 'tender_fees',
+            description: 'Tender fee',
+            amount: 25000,
+            status: 'paid',
+            expenseDate: '2026-03-02',
+            relatedReference: 'TND-MNHS-2025-041',
+            tender: { id: 'tnd-001', reference: 'TND-MNHS-2025-041' },
+          },
+          {
+            id: 'exp-2',
+            reference: 'EXP-2026-0042',
+            category: 'cdr_charges',
+            description: 'CDR bank charges',
+            amount: 12500,
+            status: 'pending_approval',
+            expenseDate: '2026-03-08',
+            relatedReference: 'CDR-HBL-88421',
+            cdr: { id: 'cdr-1', reference: 'CDR-HBL-88421' },
+          },
+          {
+            id: 'exp-3',
+            reference: 'EXP-2026-0043',
+            category: 'transportation',
+            description: 'Inbound transport',
+            amount: 85000,
+            status: 'approved',
+            expenseDate: '2026-03-12',
+            relatedReference: 'PO-2026-0001',
+            purchaseOrder: { id: 'po-1', number: 'PO-2026-0001' },
+          },
+        ],
+        meta: { page: 1, pageSize: 20, total: 3, totalPages: 1, hasNextPage: false, hasPreviousPage: false },
+      })
+    },
+  ),
+  http.get(
+    `${API}/letters-of-credit`,
+    async () => {
+      await delay()
+      return HttpResponse.json({
+        data: [
+          {
+            id: 'lc-1',
+            reference: 'LC-2026-003',
+            bankName: 'MCB Bank',
+            amount: 48500,
+            currency: 'USD',
+            status: 'active',
+            expiryDate: '2026-05-31',
+            purchaseOrder: { id: 'po-1', number: 'PO-2026-0001' },
+            supplier: { id: 'sup-001', name: 'Karachi Medical Imports' },
+            shipment: { id: 'shp-1', reference: 'SHP-2026-008' },
+          },
+        ],
+        meta: { page: 1, pageSize: 20, total: 1, totalPages: 1, hasNextPage: false, hasPreviousPage: false },
+      })
+    },
+  ),
+  http.get(`${API}/stock-transit`, listHandler(() => store.imports, ['reference', 'supplierName'])),
+  http.get(`${API}/stock-transit/:id`, detailHandler(() => store.imports)),
+  http.get(
+    `${API}/stock-transit/stock-in-hand`,
+    listHandler(() => store.stock, ['sku', 'productName', 'warehouseName']),
+  ),
+  http.get(`${API}/reports/catalog`, async () => {
+    await delay()
+    return HttpResponse.json({
+      data: [
+        {
+          id: 'tender-participation',
+          name: 'Tender participation report',
+          description: 'Applied, under evaluation, awarded, and non-awarded tenders.',
+          module: 'tenders',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'tender-financial',
+          name: 'Tender financial report',
+          description: 'Tender fees, CDR amounts, quoted and approved values.',
+          module: 'tenders',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'purchase-orders',
+          name: 'Purchase order report',
+          description: 'PO status, supplier-wise and product-wise order values.',
+          module: 'purchase_orders',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'supplier-performance',
+          name: 'Supplier performance report',
+          description: 'Delivery reliability, quality, and payment history.',
+          module: 'suppliers',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'delivery-performance',
+          name: 'Delivery performance report',
+          description: 'On-time, delayed, partial, and returned deliveries.',
+          module: 'deliveries',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'stock-summary',
+          name: 'Stock summary',
+          description: 'Available, reserved, damaged, and out-of-stock balances.',
+          module: 'stock_in_hand',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'stock-transit',
+          name: 'Stock in transit',
+          description: 'Shipments, customs status, and expected arrivals.',
+          module: 'stock_transit',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'expenses',
+          name: 'Expense summary',
+          description: 'Category-wise, tender-wise, and purchase-order-wise expenses.',
+          module: 'expenses',
+          formats: ['pdf', 'xlsx'],
+        },
+        {
+          id: 'cdr-financial',
+          name: 'CDR financial report',
+          description: 'Active, submitted, refunded, and released Call Deposit Receipts.',
+          module: 'cdr',
+          formats: ['pdf', 'xlsx'],
+        },
+      ],
+    })
+  }),
 ]

@@ -66,7 +66,7 @@ export class ImportsController {
     @Param('id') id: string,
     @Body() body: Record<string, unknown>,
     @CurrentUser() user: AuthUserContext,
-  ) {
+  ): Promise<unknown> {
     return this.imports.createReceipt(id, body as never, user.id);
   }
 
@@ -84,7 +84,10 @@ export class ImportsController {
 
   @Post('receipts/:id/post')
   @RequirePermissions('receipts:finalize')
-  post(@Param('id') id: string, @CurrentUser() user: AuthUserContext) {
+  post(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthUserContext,
+  ): Promise<unknown> {
     return this.imports.postReceipt(id, user.id);
   }
 }

@@ -1,62 +1,163 @@
-import * as argon2 from 'argon2';
+import { hash as argon2Hash } from '@node-rs/argon2';
 import {
   PrismaClient,
   SystemRoleCode,
   EntityLifecycleStatus,
+  PartnerStatus,
+  ProductRegistrationStatus,
   ShipmentStatus,
   TenderStatus,
+  PurchaseOrderStatus,
+  ExpenseCategory,
+  ExpenseStatus,
+  LetterOfCreditStatus,
+  SecurityInstrumentType,
+  SecurityInstrumentStatus,
+  DeliveryStatus,
 } from '../generated/client';
 
 const prisma = new PrismaClient();
 
 const MODULES = [
-  'dashboard', 'tasks', 'notifications', 'products', 'categories', 'suppliers',
-  'manufacturers', 'departments', 'imports', 'receipts', 'warehouses', 'inventory',
-  'stock_movements', 'reservations', 'stock_counts', 'transfers', 'quality',
-  'tenders', 'bids', 'contracts', 'tender_compliance', 'securities', 'deliveries',
-  'challans', 'invoices', 'payments', 'receivables', 'documents', 'reports',
-  'analytics', 'employees', 'roles', 'approvals', 'templates', 'notification_config',
-  'company_settings', 'audit', 'integrations', 'system_health',
+  'dashboard',
+  'notifications',
+  'manufacturers',
+  'suppliers',
+  'products',
+  'tenders',
+  'cdr',
+  'purchase_orders',
+  'expenses',
+  'deliveries',
+  'stock_transit',
+  'letters_of_credit',
+  'stock_in_hand',
+  'reports',
+  'documents',
+  'employees',
+  'roles',
+  'company_settings',
+  'audit',
+  // retained for legacy API modules still mounted
+  'imports',
+  'securities',
+  'inventory',
+  'warehouses',
+  'receipts',
+  'approvals',
 ] as const;
 
 const ACTIONS = [
-  'view', 'create', 'edit_draft', 'submit', 'approve', 'finalize',
-  'cancel', 'reverse', 'export', 'administer',
+  'view',
+  'create',
+  'edit_draft',
+  'submit',
+  'approve',
+  'finalize',
+  'cancel',
+  'reverse',
+  'export',
+  'administer',
 ] as const;
 
 const ROLE_PERMS: Record<SystemRoleCode, 'all' | string[]> = {
   OWNER: 'all',
   TENDER_MANAGER: [
-    'dashboard:view', 'tenders:view', 'tenders:create', 'tenders:edit_draft', 'tenders:submit',
-    'tenders:finalize', 'bids:view', 'bids:create', 'contracts:view', 'tender_compliance:view',
-    'tender_compliance:edit_draft', 'securities:view', 'securities:create', 'documents:view',
-    'documents:create', 'notifications:view', 'approvals:view', 'approvals:approve',
+    'dashboard:view',
+    'tenders:view',
+    'tenders:create',
+    'tenders:edit_draft',
+    'tenders:submit',
+    'tenders:finalize',
+    'cdr:view',
+    'cdr:create',
+    'cdr:approve',
+    'purchase_orders:view',
+    'purchase_orders:approve',
+    'products:view',
+    'suppliers:view',
+    'manufacturers:view',
+    'documents:view',
+    'documents:create',
+    'notifications:view',
+    'reports:view',
   ],
   IMPORT_MANAGER: [
-    'dashboard:view', 'imports:view', 'imports:create', 'imports:edit_draft', 'imports:submit',
-    'receipts:view', 'receipts:create', 'receipts:submit', 'receipts:approve', 'receipts:finalize',
-    'suppliers:view', 'suppliers:create', 'products:view', 'manufacturers:view', 'documents:view',
-    'documents:create', 'notifications:view', 'approvals:view',
+    'dashboard:view',
+    'stock_transit:view',
+    'stock_transit:create',
+    'letters_of_credit:view',
+    'purchase_orders:view',
+    'suppliers:view',
+    'products:view',
+    'documents:view',
+    'notifications:view',
+  ],
+  PROCUREMENT_OFFICER: [
+    'dashboard:view',
+    'tenders:view',
+    'cdr:view',
+    'purchase_orders:view',
+    'purchase_orders:create',
+    'purchase_orders:edit_draft',
+    'purchase_orders:submit',
+    'purchase_orders:approve',
+    'purchase_orders:finalize',
+    'expenses:view',
+    'expenses:create',
+    'deliveries:view',
+    'stock_transit:view',
+    'stock_transit:create',
+    'letters_of_credit:view',
+    'letters_of_credit:create',
+    'letters_of_credit:approve',
+    'suppliers:view',
+    'products:view',
+    'manufacturers:view',
+    'documents:view',
+    'reports:view',
+    'notifications:view',
   ],
   INVENTORY_MANAGER: [
-    'dashboard:view', 'inventory:view', 'inventory:create', 'inventory:edit_draft',
-    'inventory:approve', 'inventory:finalize', 'warehouses:view', 'stock_movements:view',
-    'reservations:view', 'reservations:create', 'stock_counts:view', 'stock_counts:create',
-    'stock_counts:submit', 'transfers:view', 'transfers:create', 'quality:view', 'quality:create',
-    'products:view', 'receipts:view', 'receipts:create', 'receipts:submit', 'deliveries:view',
-    'deliveries:edit_draft', 'deliveries:finalize', 'notifications:view', 'approvals:view',
-    'approvals:approve',
+    'dashboard:view',
+    'stock_in_hand:view',
+    'stock_in_hand:create',
+    'stock_in_hand:approve',
+    'stock_in_hand:finalize',
+    'stock_in_hand:reverse',
+    'stock_transit:view',
+    'deliveries:view',
+    'deliveries:edit_draft',
+    'deliveries:finalize',
+    'purchase_orders:view',
+    'products:view',
+    'documents:view',
+    'reports:view',
+    'notifications:view',
   ],
   DOCUMENTATION_OFFICER: [
-    'dashboard:view', 'products:view', 'tenders:view', 'contracts:view', 'deliveries:view',
-    'deliveries:create', 'deliveries:edit_draft', 'challans:view', 'challans:create',
-    'documents:view', 'documents:create', 'departments:view', 'notifications:view',
+    'dashboard:view',
+    'documents:view',
+    'documents:create',
+    'tenders:view',
+    'deliveries:view',
+    'notifications:view',
   ],
   ACCOUNTS_OFFICER: [
-    'dashboard:view', 'invoices:view', 'invoices:create', 'invoices:edit_draft', 'invoices:submit',
-    'invoices:approve', 'invoices:finalize', 'invoices:export', 'payments:view', 'payments:create',
-    'payments:finalize', 'receivables:view', 'contracts:view', 'securities:view',
-    'securities:approve', 'documents:view', 'reports:view', 'reports:export', 'notifications:view',
+    'dashboard:view',
+    'expenses:view',
+    'expenses:create',
+    'expenses:approve',
+    'expenses:finalize',
+    'cdr:view',
+    'cdr:approve',
+    'letters_of_credit:view',
+    'letters_of_credit:approve',
+    'purchase_orders:view',
+    'documents:view',
+    'reports:view',
+    'reports:export',
+    'notifications:view',
   ],
   AUDITOR: MODULES.flatMap((m) => [`${m}:view`, `${m}:export`]),
 };
@@ -69,15 +170,19 @@ const DEMO_USERS: Array<{
 }> = [
   { email: 'owner@saru.demo', firstName: 'Ayesha', lastName: 'Khan', role: SystemRoleCode.OWNER },
   { email: 'tender@saru.demo', firstName: 'Bilal', lastName: 'Ahmed', role: SystemRoleCode.TENDER_MANAGER },
-  { email: 'import@saru.demo', firstName: 'Sana', lastName: 'Malik', role: SystemRoleCode.IMPORT_MANAGER },
+  {
+    email: 'procurement@saru.demo',
+    firstName: 'Sana',
+    lastName: 'Malik',
+    role: SystemRoleCode.PROCUREMENT_OFFICER,
+  },
   { email: 'inventory@saru.demo', firstName: 'Omar', lastName: 'Raza', role: SystemRoleCode.INVENTORY_MANAGER },
-  { email: 'docs@saru.demo', firstName: 'Hina', lastName: 'Shah', role: SystemRoleCode.DOCUMENTATION_OFFICER },
   { email: 'accounts@saru.demo', firstName: 'Faraz', lastName: 'Ali', role: SystemRoleCode.ACCOUNTS_OFFICER },
   { email: 'auditor@saru.demo', firstName: 'Nadia', lastName: 'Qureshi', role: SystemRoleCode.AUDITOR },
 ];
 
 async function main() {
-  console.log('Seeding Saru International demo data...');
+  console.log('Seeding Saru International procurement demo data...');
 
   await prisma.organization.upsert({
     where: { id: '00000000-0000-4000-8000-000000000001' },
@@ -115,7 +220,7 @@ async function main() {
     });
     roleIds.set(code, role.id);
 
-    const wanted = ROLE_PERMS[code];
+    const wanted = ROLE_PERMS[code] ?? ['dashboard:view'];
     const codes = wanted === 'all' ? [...permissionIds.keys()] : wanted;
     for (const permCode of codes) {
       const permissionId = permissionIds.get(permCode);
@@ -128,7 +233,7 @@ async function main() {
     }
   }
 
-  const passwordHash = await argon2.hash('Demo@1234', { type: argon2.argon2id });
+  const passwordHash = await argon2Hash('Demo@1234');
 
   const dept = await prisma.department.upsert({
     where: { code: 'MOH-PK' },
@@ -178,7 +283,7 @@ async function main() {
       update: {},
       create: {
         userId: user.id,
-        employeeCode: u.email.split('@')[0].toUpperCase(),
+        employeeCode: u.email.split('@')[0]!.toUpperCase(),
         jobTitle: u.role.replace(/_/g, ' '),
       },
     });
@@ -203,14 +308,17 @@ async function main() {
 
   const supplier = await prisma.supplier.upsert({
     where: { code: 'SUP-DEMO' },
-    update: {},
+    update: { status: PartnerStatus.ACTIVE },
     create: {
       code: 'SUP-DEMO',
       name: 'Global Pharma Trading',
+      companyName: 'Global Pharma Trading FZE',
       country: 'UAE',
+      city: 'Dubai',
       contactName: 'Procurement Desk',
       email: 'orders@demo-supplier.example',
-      status: EntityLifecycleStatus.ACTIVE,
+      status: PartnerStatus.ACTIVE,
+      category: 'Medical supplies',
     },
   });
 
@@ -237,15 +345,18 @@ async function main() {
   });
 
   const products = [
-    { sku: 'SKU-GLOVE-M', name: 'Surgical Gloves Medium', packagingUnit: 'BOX' },
-    { sku: 'SKU-SYR-5ML', name: 'Disposable Syringe 5ml', packagingUnit: 'BOX' },
-    { sku: 'SKU-MASK-N95', name: 'N95 Respirator Mask', packagingUnit: 'BOX' },
+    { sku: 'SKU-GLOVE-M', name: 'Surgical Gloves Medium', packagingUnit: 'BOX', purchasePrice: 12.5 },
+    { sku: 'SKU-SYR-5ML', name: 'Disposable Syringe 5ml', packagingUnit: 'BOX', purchasePrice: 4.2 },
+    { sku: 'SKU-MASK-N95', name: 'N95 Respirator Mask', packagingUnit: 'BOX', purchasePrice: 18.0 },
   ];
 
   for (const p of products) {
-    const product = await prisma.product.upsert({
+    await prisma.product.upsert({
       where: { sku: p.sku },
-      update: {},
+      update: {
+        status: ProductRegistrationStatus.ACTIVE,
+        purchasePrice: p.purchasePrice,
+      },
       create: {
         sku: p.sku,
         name: p.name,
@@ -254,7 +365,10 @@ async function main() {
         packagingUnit: p.packagingUnit,
         brand: 'SaruCare',
         countryOfOrigin: 'Germany',
-        status: EntityLifecycleStatus.ACTIVE,
+        purchasePrice: p.purchasePrice,
+        sellingPrice: p.purchasePrice * 1.35,
+        currency: 'USD',
+        status: ProductRegistrationStatus.ACTIVE,
         variants: {
           create: {
             sku: `${p.sku}-01`,
@@ -266,27 +380,128 @@ async function main() {
           },
         },
       },
-      include: { variants: true },
     });
-
-    if (product.variants[0]) {
-      // no opening stock by overwrite — opening movements only via approved process later
-    }
   }
 
   const variant = await prisma.productVariant.findFirst({ where: { sku: 'SKU-GLOVE-M-01' } });
   const product = await prisma.product.findUnique({ where: { sku: 'SKU-GLOVE-M' } });
 
   if (variant && product) {
-    const existingShipment = await prisma.importShipment.findUnique({ where: { reference: 'SHP-2026-000001' } });
-    if (!existingShipment) {
-      await prisma.importShipment.create({
+    let tender = await prisma.tender.findUnique({ where: { reference: 'TND-2026-000001' } });
+    if (!tender) {
+      tender = await prisma.tender.create({
+        data: {
+          reference: 'TND-2026-000001',
+          title: 'Demo Surgical Consumables Tender',
+          departmentId: dept.id,
+          procuringAgency: 'Ministry of Health Demo',
+          submissionDeadline: new Date('2026-12-01T12:00:00Z'),
+          status: TenderStatus.AWARDED,
+          estimatedValue: 2500000,
+          currency: 'PKR',
+          lines: {
+            create: [
+              {
+                lineNo: 1,
+                productId: product.id,
+                variantId: variant.id,
+                description: product.name,
+                quantity: 200,
+                unit: 'BOX',
+                estimatedUnitPrice: 4500,
+              },
+            ],
+          },
+          checklist: {
+            create: [
+              { code: 'TECH_SPEC', title: 'Technical specifications attached', required: true, completed: true },
+              { code: 'CDR', title: 'CDR / bid security prepared', required: true, completed: true },
+              { code: 'AUTH_LETTER', title: 'Authorization letter', required: true, completed: true },
+            ],
+          },
+        },
+      });
+    }
+
+    await prisma.securityInstrument.upsert({
+      where: { reference: 'CDR-HBL-88421' },
+      update: {},
+      create: {
+        reference: 'CDR-HBL-88421',
+        type: SecurityInstrumentType.CDR,
+        status: SecurityInstrumentStatus.SUBMITTED,
+        tenderId: tender.id,
+        issuingBank: 'Habib Bank',
+        branchName: 'Clifton',
+        amount: 500000,
+        currency: 'PKR',
+        beneficiary: 'Procurement Authority',
+        issuingCompany: 'Saru International Pvt. Ltd.',
+        issueDate: new Date('2026-02-10'),
+        expiryDate: new Date('2026-06-30'),
+      },
+    });
+
+    let purchaseOrder = await prisma.purchaseOrder.findUnique({ where: { number: 'PO-2026-0001' } });
+    if (!purchaseOrder) {
+      purchaseOrder = await prisma.purchaseOrder.create({
+        data: {
+          number: 'PO-2026-0001',
+          orderDate: new Date('2026-03-01'),
+          tenderId: tender.id,
+          supplierId: supplier.id,
+          status: PurchaseOrderStatus.ISSUED,
+          paymentTerms: 'LC sight',
+          deliveryTerms: 'CIF Karachi',
+          deliveryLocation: 'Karachi Bonded Warehouse',
+          expectedDeliveryDate: new Date('2026-04-18'),
+          currency: 'PKR',
+          taxAmount: 0,
+          totalAmount: 4250000,
+          issuedAt: new Date('2026-03-02'),
+          lines: {
+            create: [
+              {
+                lineNo: 1,
+                productId: product.id,
+                productCode: product.sku,
+                productName: product.name,
+                quantity: 500,
+                unitPrice: 8500,
+                unit: 'BOX',
+                taxAmount: 0,
+                lineTotal: 4250000,
+              },
+            ],
+          },
+          events: {
+            create: [
+              { step: 'Purchase requisition created', sequence: 1, completedAt: new Date('2026-02-28') },
+              { step: 'Purchase order drafted', sequence: 2, completedAt: new Date('2026-03-01') },
+              { step: 'Purchase order submitted for approval', sequence: 3, completedAt: new Date('2026-03-01') },
+              { step: 'Purchase order approved', sequence: 4, completedAt: new Date('2026-03-02') },
+              { step: 'Purchase order issued', sequence: 5, completedAt: new Date('2026-03-02') },
+              { step: 'Purchase order sent to supplier', sequence: 6 },
+            ],
+          },
+        },
+      });
+    }
+
+    let shipment = await prisma.importShipment.findUnique({ where: { reference: 'SHP-2026-000001' } });
+    if (!shipment) {
+      shipment = await prisma.importShipment.create({
         data: {
           reference: 'SHP-2026-000001',
           supplierId: supplier.id,
-          supplierOrderRef: 'PO-DEMO-1001',
+          purchaseOrderId: purchaseOrder.id,
+          supplierOrderRef: purchaseOrder.number,
           shippingMethod: 'SEA',
-          expectedArrival: new Date('2026-11-15'),
+          shippingCompany: 'Maersk',
+          trackingNumber: 'MSK-449201',
+          currentLocation: 'Port Qasim',
+          destinationWarehouse: 'Karachi Bonded Warehouse',
+          expectedArrival: new Date('2026-04-12'),
           currency: 'USD',
           exchangeRate: 278.5,
           status: ShipmentStatus.IN_TRANSIT,
@@ -305,43 +520,85 @@ async function main() {
           },
         },
       });
+    } else if (!shipment.purchaseOrderId) {
+      shipment = await prisma.importShipment.update({
+        where: { id: shipment.id },
+        data: { purchaseOrderId: purchaseOrder.id },
+      });
     }
 
-    const existingTender = await prisma.tender.findUnique({ where: { reference: 'TND-2026-000001' } });
-    if (!existingTender) {
-      await prisma.tender.create({
+    await prisma.letterOfCredit.upsert({
+      where: { reference: 'LC-2026-003' },
+      update: {},
+      create: {
+        reference: 'LC-2026-003',
+        bankName: 'MCB Bank',
+        issueDate: new Date('2026-02-20'),
+        expiryDate: new Date('2026-05-31'),
+        amount: 48500,
+        currency: 'USD',
+        beneficiary: supplier.name,
+        purchaseOrderId: purchaseOrder.id,
+        shipmentId: shipment.id,
+        supplierId: supplier.id,
+        status: LetterOfCreditStatus.ACTIVE,
+        paymentStatus: 'Pending documents',
+      },
+    });
+
+    const existingDelivery = await prisma.delivery.findUnique({ where: { reference: 'DLV-2026-0001' } });
+    if (!existingDelivery) {
+      await prisma.delivery.create({
         data: {
-          reference: 'TND-2026-000001',
-          title: 'Demo Surgical Consumables Tender',
-          departmentId: dept.id,
-          procuringAgency: 'Ministry of Health Demo',
-          submissionDeadline: new Date('2026-12-01T12:00:00Z'),
-          status: TenderStatus.PREPARING,
-          estimatedValue: 2500000,
-          currency: 'PKR',
+          reference: 'DLV-2026-0001',
+          purchaseOrderId: purchaseOrder.id,
+          warehouseId: whLhr.id,
+          status: DeliveryStatus.PENDING,
+          challanNo: 'CH-7781',
+          deliveryLocation: 'Lahore Central Warehouse',
+          expectedArrival: new Date('2026-04-20'),
           lines: {
             create: [
               {
-                lineNo: 1,
-                productId: product.id,
                 variantId: variant.id,
-                description: product.name,
-                quantity: 200,
+                quantity: 100,
                 unit: 'BOX',
-                estimatedUnitPrice: 4500,
               },
-            ],
-          },
-          checklist: {
-            create: [
-              { code: 'TECH_SPEC', title: 'Technical specifications attached', required: true },
-              { code: 'CDR', title: 'CDR / bid security prepared', required: true },
-              { code: 'AUTH_LETTER', title: 'Authorization letter', required: true },
             ],
           },
         },
       });
     }
+
+    await prisma.expense.upsert({
+      where: { reference: 'EXP-2026-0041' },
+      update: {},
+      create: {
+        reference: 'EXP-2026-0041',
+        category: ExpenseCategory.TENDER_FEES,
+        description: 'Tender participation fee',
+        tenderId: tender.id,
+        expenseDate: new Date('2026-03-02'),
+        amount: 25000,
+        status: ExpenseStatus.PAID,
+        paymentMethod: 'Bank transfer',
+      },
+    });
+
+    await prisma.expense.upsert({
+      where: { reference: 'EXP-2026-0042' },
+      update: {},
+      create: {
+        reference: 'EXP-2026-0042',
+        category: ExpenseCategory.CDR_CHARGES,
+        description: 'CDR bank charges',
+        tenderId: tender.id,
+        expenseDate: new Date('2026-03-08'),
+        amount: 12500,
+        status: ExpenseStatus.PENDING_APPROVAL,
+        paymentMethod: 'Bank transfer',
+      },
+    });
   }
 
   await prisma.numberSequence.upsert({
@@ -353,6 +610,21 @@ async function main() {
     where: { key: 'TENDER:2026' },
     update: {},
     create: { key: 'TENDER:2026', prefix: 'TND', year: 2026, nextValue: 2, padLength: 6 },
+  });
+  await prisma.numberSequence.upsert({
+    where: { key: 'PO:2026' },
+    update: {},
+    create: { key: 'PO:2026', prefix: 'PO', year: 2026, nextValue: 2, padLength: 4 },
+  });
+  await prisma.numberSequence.upsert({
+    where: { key: 'EXPENSE:2026' },
+    update: {},
+    create: { key: 'EXPENSE:2026', prefix: 'EXP', year: 2026, nextValue: 43, padLength: 4 },
+  });
+  await prisma.numberSequence.upsert({
+    where: { key: 'LC:2026' },
+    update: {},
+    create: { key: 'LC:2026', prefix: 'LC', year: 2026, nextValue: 4, padLength: 3 },
   });
 
   console.log('Seed complete. Demo login: owner@saru.demo / Demo@1234');

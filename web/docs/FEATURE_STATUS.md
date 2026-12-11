@@ -1,61 +1,40 @@
 # Feature Implementation Status
 
-Legend:
+Procurement, Tender, Supplier & Inventory redesign (web admin).
 
-- **Implemented** — UI + typed API + mock behavior working for the vertical slice
-- **Configured** — screens/routes exist; backend dependency pending for full workflow
-- **Planned** — navigation/contract prepared; feature-flagged or placeholder
-
-| Module | Status | Notes / backend dependencies |
+| Module | Status | Notes |
 |---|---|---|
-| Auth (login/logout/session/forgot) | Implemented | Cookie sessions; MFA UI ready when API supports |
-| Permissions & protected routes | Implemented | Server remains authority |
-| App shell / navigation / Cmd+K | Implemented | |
-| Dashboard (role-aware) | Implemented | Requires `GET /dashboard` aggregates |
-| Products list/detail/create/edit | Implemented | Duplicate SKU validation server-side |
-| Suppliers / Manufacturers / Departments | Implemented | Performance metrics from verified backend records |
-| Import shipments list/detail | Implemented | Landed cost calc backend-authoritative |
-| Stock overview / movements / warehouses | Implemented | No client-side stock source of truth |
-| Stock counts / transfers / FEFO / barcode | Configured | Placeholder routes; feature flags until backend rules approved |
-| Tenders list/detail/create | Implemented | Stages configurable against backend workflow |
-| Tender compliance / bid workspace depth | Configured | Checklist/bid deep UI pending |
-| Contracts / awards | Implemented | Amendments backend-owned |
-| CDR / securities | Implemented | Release not assumed from tender outcome |
-| Deliveries list/detail | Implemented | Draft challan must not reduce stock |
-| Challans depth | Configured | Placeholder until dispatch confirmation API finalized |
-| Invoices + finalize confirmation | Implemented | Totals/tax backend-authoritative |
-| Payments / receivables | Implemented | Not a full GL |
-| Documents library | Implemented | Protected download URLs required |
-| Approvals / My Tasks | Implemented | Workflow execution backend-owned |
-| Notifications | Implemented | SSE/WebSocket optional later; no aggressive polling |
-| Reports catalog | Implemented | Large exports via backend jobs still pending |
-| Analytics depth | Configured | Placeholder |
-| Employees / audit / settings / health | Implemented | Role matrix editor needs OpenAPI |
-| Roles / templates / notification config / integrations | Configured | Config screens / placeholders only |
-| Accounting / portal integrations | Planned | Not presented as connected |
-| Offline drafts | Planned | Not enabled |
-| Trip tracking | Planned | Feature-flagged |
+| Auth (login/logout/session) | Implemented | Cookie sessions; demo accounts |
+| Permissions & navigation | Implemented | 12-module IA; RBAC `{module}:{action}` |
+| Dashboard (Tender / Stock / Delivery) | Implemented | Filters + KPI sections |
+| Manufacturers | Implemented | Existing catalogue screens retained |
+| Suppliers | Implemented | Status model expanded (pending/approved/suspended/blacklisted) |
+| Products | Implemented | Pricing + registration status on schema |
+| Tenders | Implemented | Expanded lifecycle statuses |
+| CDR | Implemented | New `/cdr` UI + API (Call Deposit Receipt) |
+| Purchase Orders | Implemented | List/detail/form + timeline + Nest API |
+| Expenses | Implemented | List/detail/form + Nest API |
+| Supplies & Deliveries | Implemented | Existing deliveries under new nav label |
+| Stock in Transit | Implemented | Import shipments surfaced as transit + LC links |
+| Letters of Credit | Implemented | List/detail/form + Nest API |
+| Stock In-Hand | Implemented | Stock overview with inward/outward/adjustment tabs |
+| Reports | Implemented | Catalog for tender/procurement/inventory/financial |
+| Documents / Notifications | Implemented | Retained |
+| Users & Roles / Settings / Audit | Implemented | Retained under Analytics & System |
 
-## Demo accounts (mock mode only)
+## Demo accounts
 
 Password for all: `Demo@1234`
 
 | Email | Role |
 |---|---|
-| owner@saru.demo | Owner / Super Administrator |
+| owner@saru.demo | Owner |
 | tender@saru.demo | Tender Manager |
-| import@saru.demo | Import Manager |
+| procurement@saru.demo | Procurement Officer |
 | inventory@saru.demo | Inventory Manager |
-| docs@saru.demo | Documentation / Sales Officer |
 | accounts@saru.demo | Accounts Officer |
-| auditor@saru.demo | Read-Only / Auditor |
+| auditor@saru.demo | Auditor |
 
-These are demonstration identities, not real credentials.
+## Retired from primary navigation
 
-## Quality gates verified (this session)
-
-- `pnpm typecheck` — pass
-- `pnpm build` — pass
-- `pnpm test` — pass (9 tests)
-- `pnpm lint` — pass (0 errors; react-refresh export warnings only)
-- `pnpm dev` — serves on http://localhost:5173
+Imports, Contracts, Invoices, Payments, Receivables, Departments, Challans, Bids, Quality, Analytics (standalone), Tasks, Approvals inbox — folded into the procurement workflow or removed from the shell. Legacy feature folders may still exist for migration compatibility.

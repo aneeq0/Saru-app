@@ -14,7 +14,7 @@ export function ProtectedRoute({ permission }: ProtectedRouteProps) {
 
   if (status === 'idle' || status === 'loading') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-app-bg p-8">
+      <div className="flex h-full items-center justify-center bg-app-bg p-8">
         <LoadingSkeleton className="h-32 w-full max-w-md" />
       </div>
     )

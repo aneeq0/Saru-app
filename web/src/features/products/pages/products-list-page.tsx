@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
 import { Plus } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
+import { RecordRefLink } from '@/components/shared/related-records-card'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { PermissionGuard } from '@/components/shared/permission-guard'
 import { DataTable } from '@/components/data-table/data-table'
 import { Button } from '@/components/ui/button'
+import { LINKED } from '@/features/shared/linked-workflow'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
 import { formatDate, formatQuantity } from '@/lib/format'
 import type { Product } from '@/types/entities'
@@ -37,7 +39,20 @@ export function ProductsListPage() {
       },
       { accessorKey: 'name', header: 'Product' },
       { accessorKey: 'categoryName', header: 'Category' },
-      { accessorKey: 'manufacturerName', header: 'Manufacturer' },
+      {
+        accessorKey: 'manufacturerName',
+        header: 'Manufacturer',
+        cell: ({ row }) => {
+          const name = String(row.original.manufacturerName ?? '')
+          const to =
+            row.original.manufacturerId === LINKED.manufacturer.id || name === LINKED.manufacturer.name
+              ? LINKED.manufacturer.path
+              : row.original.manufacturerId
+                ? `/manufacturers/${row.original.manufacturerId}`
+                : undefined
+          return <RecordRefLink reference={name || '—'} to={to} />
+        },
+      },
       {
         accessorKey: 'variantCount',
         header: 'Variants',
@@ -48,9 +63,9 @@ export function ProductsListPage() {
         accessorKey: 'stockAvailable',
         header: 'Available',
         cell: ({ row }) => (
-          <span className="tabular-nums">
+          <Link to="/stock-in-hand" className="tabular-nums text-navy hover:underline">
             {formatQuantity(row.original.stockAvailable, row.original.packagingUnit)}
-          </span>
+          </Link>
         ),
       },
       {

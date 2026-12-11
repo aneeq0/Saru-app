@@ -37,7 +37,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-app-bg p-4">
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-app-bg p-4">
       <Card className="w-full max-w-md border-border shadow-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-xl text-navy">Reset password</CardTitle>

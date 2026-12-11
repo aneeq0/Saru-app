@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
 import { formatDate } from '@/lib/format'
 import type { AuditLogEntry } from '@/types/entities'
 import { useAuditLogList } from '../hooks/use-admin'
@@ -40,10 +42,25 @@ export function AuditListPage() {
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const filteredRows = useMemo(
+    () => filterByDate(query.data?.data ?? [], (row) => row.timestamp),
+    [query.data?.data, filterByDate],
+  )
+
 
   return (
     <div>
       <PageHeader title="Audit log" description="User activity and system events for compliance review." />
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+      />
+
       <div className="mb-4">
         <SearchInput
           value={state.search}
@@ -54,8 +71,8 @@ export function AuditListPage() {
       </div>
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}

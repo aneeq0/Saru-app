@@ -1,12 +1,22 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef, type SortingState } from '@tanstack/react-table'
+import { DataFilterBar } from '@/components/shared/data-filter-bar'
+import { DateTimeFilterBar } from '@/components/shared/date-time-filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
+import { RecordRefLink } from '@/components/shared/related-records-card'
 import { SearchInput } from '@/components/shared/search-input'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { useUrlTableState } from '@/hooks/use-url-table-state'
+import { useDataFilter } from '@/hooks/use-data-filter'
+import { useDateTimeFilter } from '@/hooks/use-date-time-filter'
+import {
+  DEFAULT_PURCHASE_ORDER_OPTIONS,
+  DEFAULT_TENDER_OPTIONS,
+} from '@/features/shared/data-filter'
 import { formatDate } from '@/lib/format'
+import { LINKED } from '@/features/shared/linked-workflow'
 import type { Delivery } from '@/types/entities'
 import { useDeliveriesList } from '../hooks/use-deliveries'
 
@@ -32,19 +42,95 @@ export function DeliveriesListPage() {
           </Link>
         ),
       },
-      { accessorKey: 'contractNumber', header: 'Contract' },
+      {
+        id: 'purchaseOrder',
+        header: 'Purchase order',
+        cell: ({ row }) => {
+          if (row.original.id === LINKED.delivery.id) {
+            return <RecordRefLink reference={LINKED.purchaseOrder.number} to={LINKED.purchaseOrder.path} />
+          }
+          return <span className="text-text-secondary">—</span>
+        },
+      },
+      {
+        id: 'tender',
+        header: 'Tender',
+        cell: ({ row }) => {
+          if (row.original.id === LINKED.delivery.id) {
+            return <RecordRefLink reference={LINKED.tender.number} to={LINKED.tender.path} />
+          }
+          return <span className="text-text-secondary">—</span>
+        },
+      },
       { accessorKey: 'departmentName', header: 'Department' },
-      { accessorKey: 'scheduledDate', header: 'Scheduled', cell: ({ getValue }) => <span className="tabular-nums text-text-secondary">{getValue() ? formatDate(String(getValue())) : '—'}</span> },
-      { accessorKey: 'status', header: 'Status', cell: ({ getValue }) => <StatusBadge status={String(getValue())} /> },
+      {
+        accessorKey: 'scheduledDate',
+        header: 'Scheduled',
+        cell: ({ getValue }) => (
+          <span className="tabular-nums text-text-secondary">
+            {getValue() ? formatDate(String(getValue())) : '—'}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ getValue }) => <StatusBadge status={String(getValue())} />,
+      },
     ],
     [],
   )
+  const { dateFilter, setDateFilter, filterByDate } = useDateTimeFilter()
+  const { dataFilter, setDataFilter, filterByData } = useDataFilter()
+  const filteredRows = useMemo(() => {
+    const byDate = filterByDate(query.data?.data ?? [], (row) => [
+      row.scheduledDate,
+      row.dispatchDate,
+      row.updatedAt,
+      row.createdAt,
+    ])
+    return filterByData(byDate, (row) => ({
+      tender: row.contractNumber,
+      purchaseOrder: row.id === 'del-001' ? 'PO-2026-0001' : undefined,
+      status: row.status,
+    }))
+  }, [query.data?.data, filterByDate, filterByData])
+
 
   return (
     <div>
       <PageHeader
-        title="Deliveries"
+        title="Supplies & Deliveries"
         description="Outbound shipments to departments and delivery acknowledgements."
+      />
+
+      <DateTimeFilterBar
+        value={dateFilter}
+        onChange={(next) => {
+          setDateFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+      />
+
+      <DataFilterBar
+        value={dataFilter}
+        onChange={(next) => {
+          setDataFilter(next)
+          setState({ page: 1 })
+        }}
+        className="mb-4"
+        showTender
+        showPurchaseOrder
+        tenderOptions={DEFAULT_TENDER_OPTIONS}
+        purchaseOrderOptions={DEFAULT_PURCHASE_ORDER_OPTIONS}
+        statusOptions={[
+          { value: 'scheduled', label: 'Scheduled' },
+          { value: 'dispatched', label: 'Dispatched' },
+          { value: 'delivered', label: 'Delivered' },
+          { value: 'delayed', label: 'Delayed' },
+          { value: 'returned', label: 'Returned' },
+        ]}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -71,8 +157,8 @@ export function DeliveriesListPage() {
 
       <DataTable
         columns={columns}
-        data={query.data?.data ?? []}
-        total={query.data?.meta?.total ?? 0}
+        data={filteredRows}
+        total={filteredRows.length}
         page={state.page}
         pageSize={state.pageSize}
         sorting={state.sorting}
@@ -86,8 +172,8 @@ export function DeliveriesListPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         getRowId={(row) => row.id}
-        emptyTitle="No records found"
-        emptyDescription="Adjust filters or create a new record to get started."
+        emptyTitle="No deliveries found"
+        emptyDescription="Adjust filters or create a new delivery to get started."
       />
     </div>
   )

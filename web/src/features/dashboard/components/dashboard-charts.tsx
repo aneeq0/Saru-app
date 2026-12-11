@@ -229,3 +229,76 @@ export function ThroughputSparkChart({ data }: { data: DashboardSparkPoint[] }) 
     </Panel>
   )
 }
+
+export function DeliveryStatusChart({ data }: { data: DashboardChartPoint[] }) {
+  return (
+    <Panel title="Delivery performance" subtitle="Outbound fulfilment by status" className="h-full">
+      <div className="h-56 sm:h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#E8EEF5" horizontal={false} />
+            <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: SLATE }} axisLine={false} />
+            <YAxis
+              type="category"
+              dataKey="label"
+              width={100}
+              tick={{ fontSize: 10, fill: SLATE }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip contentStyle={tooltipStyle} />
+            <Bar dataKey="value" radius={[0, 5, 5, 0]} maxBarSize={18} name="Deliveries">
+              {data.map((_, i) => (
+                <Cell key={i} fill={COLORS[i % COLORS.length]} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </Panel>
+  )
+}
+
+export function ProcurementTrendChart({ data }: { data: DashboardChartPoint[] }) {
+  return (
+    <Panel title="Procurement activity" subtitle="Tenders, stock events & deliveries over the week" className="h-full">
+      <div className="h-56 sm:h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+            <defs>
+              <linearGradient id="tenderFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={NAVY} stopOpacity={0.25} />
+                <stop offset="100%" stopColor={NAVY} stopOpacity={0.02} />
+              </linearGradient>
+              <linearGradient id="deliveryFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={TEAL} stopOpacity={0.28} />
+                <stop offset="100%" stopColor={TEAL} stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#E8EEF5" vertical={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 10, fill: SLATE }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 10, fill: SLATE }} allowDecimals={false} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={tooltipStyle} />
+            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke={NAVY}
+              fill="url(#tenderFill)"
+              strokeWidth={2}
+              name="Tenders"
+            />
+            <Area
+              type="monotone"
+              dataKey="secondary"
+              stroke={TEAL}
+              fill="url(#deliveryFill)"
+              strokeWidth={2}
+              name="Deliveries"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </Panel>
+  )
+}
